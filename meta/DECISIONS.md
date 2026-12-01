@@ -150,3 +150,27 @@ O 0.1.1 funciona no site real, mas exige colar no Console, abrir a lista antes e
 - **Solução:** `visibleClock()`, um relógio que só anda com a aba visível; `waitFor` e `settle` medem por ele. O intervalo entre duas leituras só conta se a aba estava visível nas duas pontas, e no máximo 1 s, para que voltar de um minuto oculta não estoure o teto de uma vez. Oculta, a remoção não para; só fica mais lenta, como o navegador decide.
 - **Prova:** caso 11c (a recarga trava enquanto oculta, por mais que o teto) e 11e (o relógio salta 60 s na volta). O relógio de parede reproduz a mensagem do asehub e derruba os dois; contar o intervalo ao voltar derruba o 11e.
 - **Lição:** em automação de página, tempo de espera é «tempo visível», não «tempo de parede». Virou a armadilha 12 do CONTEXT.
+
+---
+
+## DEC-007 — O ClearDrop confirma a confirmação do site, só para o arquivo da vez
+**Data:** 2026-12-01 · **Status:** aceita (escolha do dono; desenho técnico do chat)
+
+### Contexto
+Desde 06/11, «Remover do projeto» abre a confirmação «Remover <arquivo>? / Essa ação não pode ser desfeita.», com Cancelar e Remover arquivo. A 0.2.1 trata qualquer diálogo novo como inesperado e para, então não remove nada. A medição de 01/12 (`../referencia/free-261124-observa-confirmacao.md`) mostrou um `alertdialog` aninhado, com o título por `aria-labelledby` e botões sem `data-testid` nem `aria-label`.
+
+### Decisão
+1. A confirmação que vale continua sendo a do dono, na janela do ClearDrop (ou digitando o nome, no Console). A do site o ClearDrop dá por ele, arquivo a arquivo, só para os da lista aprovada.
+2. Depois de clicar no item do menu, o núcleo espera uma de duas coisas: a linha sumir (o site até 05/11) ou um diálogo novo.
+3. O diálogo novo só é clicado se: for o **único** novo; tiver `role="alertdialog"`; o título (`aria-labelledby`, lido por `visibleLabel`) for **exatamente** `Remover <nome>?` (`LABELS.siteConfirmTitle`); e tiver **um só** botão com o rótulo `Remover arquivo` (`LABELS.siteConfirmButton`). Faltou qualquer um: para sem clicar, como antes.
+4. Depois do clique, só segue com a confirmação fechada e a linha fora da lista. Se aparecer outro diálogo, para. Depois vêm as mesmas conferências de antes: assentar e rodapé −1.
+
+### Alternativas consideradas
+- **O dono confirma cada arquivo no site, com o ClearDrop esperando** — tira o sentido da ferramenta.
+- **Aceitar qualquer diálogo com o botão «Remover arquivo»** — confirmaria uma caixa de outro arquivo ou de outra ação. O título com o nome exato é o que amarra o clique ao arquivo aprovado.
+- **Achar o botão pelo foco inicial (`data-initial-focus`)** — não depende do idioma, mas é atributo de comportamento, não de identidade. O rótulo é conferido do mesmo jeito que o do menu (FIX-001).
+
+### Consequências
+- O rótulo em inglês (`Remove … ?` / `Remove file`) não foi medido: se for outro, o ClearDrop para com mensagem, sem clicar.
+- Nome de arquivo com espaços duplos não casa com o título, que tem os espaços colapsados: para com mensagem. É raro, e é a direção segura.
+- Testes 4 (o site confirma), 4b (o site sem confirmação) e 7, 7a–7g (cada condição do item 3 e do item 4). Cada condição tem uma mutação que a derruba.

@@ -1,5 +1,5 @@
 /**
- * ClearDrop 0.2.1 — esvazia os arquivos de conhecimento do Projeto aberto no claude.ai.
+ * ClearDrop 0.3.0 — esvazia os arquivos de conhecimento do Projeto aberto no claude.ai.
  *
  * Alvo: o layout «limbo» (lista «Arquivos» SEM o botão «Selecionar»). No layout com
  * «Selecionar», a exclusão em lote é nativa e o ClearDrop se recusa a rodar (DEC-004).
@@ -13,8 +13,11 @@
  * A lista de arquivos não precisa estar aberta: o ClearDrop a abre (e reabre, se fechar).
  * Rodar run() de novo depois de uma parada continua dos que restaram.
  *
- * O site NÃO pede confirmação ao remover (medido em 2026-10-18): a confirmação deste
- * código é a única proteção. Nada sai do navegador: o código só clica na página.
+ * A confirmação que vale é a do dono, na janela do ClearDrop (ou digitando o nome, no Console).
+ * Desde 06/11 o site também pede confirmação a cada remoção («Remover <arquivo>?», medida em
+ * 2026-12-01): o ClearDrop a confirma SÓ quando o título nomeia exatamente o arquivo da vez e o
+ * botão é o esperado; qualquer outro diálogo para tudo, sem clique (DEC-007). Nada sai do
+ * navegador: o código só clica na página.
  * Seletores e rótulos: meta/CONTEXT.md, seção crítica; regras em meta/DECISIONS.md (DEC-003).
  */
 (() => {
@@ -32,11 +35,16 @@
     nativeRegion: '[role="region"]',
     listSpinner: '[role="status"]:has([data-cds="Spinner"])',
     anyDialog: '[role="dialog"],[role="alertdialog"]',
+    siteConfirm: '[role="alertdialog"]',
   };
 
-  // Textos CONFERIDOS, nunca usados para achar elemento: mudam com o idioma da interface.
+  // Textos CONFERIDOS, nunca usados para achar elemento na página: mudam com o idioma da
+  // interface. A única escolha por texto é entre os botões de um diálogo já conferido.
   const LABELS = {
     removeItem: ['Remover do projeto', 'Remove from project'],
+    // Confirmação do site (pt-BR medido em 2026-12-01; inglês não medido — se divergir, para).
+    siteConfirmTitle: [(name) => `Remover ${name}?`, (name) => `Remove ${name}?`],
+    siteConfirmButton: ['Remover arquivo', 'Remove file'],
     nativeSelect: ['Selecionar', 'Select'],
     footerCount: /(\d+)\s+(?:arquivos?|files?)\b/i,
   };
@@ -221,7 +229,7 @@
     console.table(state.rows.map((row) => ({ arquivo: row.name })));
     const typed = prompt(
       `ClearDrop vai remover ${state.footer} arquivo(s) do Projeto «${state.project}» (lista no console).\n` +
-      'Não há como desfazer, e o site não pede confirmação.\n\nDigite o nome do Projeto para confirmar:'
+      'Não há como desfazer, e o ClearDrop confirma no site cada arquivo desta lista.\n\nDigite o nome do Projeto para confirmar:'
     );
     return typed !== null && typed.trim() === state.project;
   }
@@ -260,7 +268,35 @@
     }
   }
 
-  /** Remove um arquivo pelo nome; confere menu, sumiço, assentamento e rodapé. */
+  /** Título de um diálogo: o rótulo visível do que o aria-labelledby aponta; '' se não houver. */
+  function dialogTitle(dialog) {
+    return (dialog.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean)
+      .map((id) => document.getElementById(id)).filter(Boolean)
+      .map(visibleLabel).join(' ').trim();
+  }
+
+  /**
+   * Confere se os diálogos novos são a confirmação do site para ESTE arquivo e devolve
+   * { dialog, button } (DEC-007). Exige: um só diálogo novo, alertdialog, título igual a
+   * «Remover <nome>?» e exatamente um botão com o rótulo esperado (o botão não tem
+   * data-testid nem aria-label — medido em 2026-12-01). Qualquer falta: para sem clicar.
+   */
+  function siteConfirmation(dialogs, name) {
+    const unexpected = (why) => fail(`Apareceu um diálogo inesperado ao remover «${name}» (${why}). Resolva-o à mão.`);
+    if (dialogs.length !== 1) unexpected(`${dialogs.length} diálogos novos`);
+    const [dialog] = dialogs;
+    if (!dialog.matches(SELECTORS.siteConfirm)) unexpected(`não é a confirmação do site: «${visibleLabel(dialog).slice(0, 120)}»`);
+    const title = dialogTitle(dialog);
+    if (!LABELS.siteConfirmTitle.some((make) => make(name) === title)) {
+      unexpected(title ? `o título não nomeia este arquivo: «${title}»` : 'sem título');
+    }
+    const buttons = [...dialog.querySelectorAll('button')]
+      .filter((button) => LABELS.siteConfirmButton.includes(visibleLabel(button)));
+    if (buttons.length !== 1) unexpected(`${buttons.length} botões de confirmar`);
+    return { dialog, button: buttons[0] };
+  }
+
+  /** Remove um arquivo pelo nome; confere menu, confirmação do site, sumiço, assentamento e rodapé. */
   async function removeOne(name) {
     const modal = await openList();
     if (hasNativeBulk(modal)) fail('O layout mudou para o com «Selecionar».');
@@ -279,17 +315,33 @@
       fail(`O menu de «${name}» não é o esperado: ${labels.map((l) => `«${l}»`).join(', ') || 'sem itens'}.`);
     }
 
-    // Um diálogo novo aqui seria uma confirmação que o site não tinha: para, não clica às cegas.
-    const dialogsBefore = document.querySelectorAll(SELECTORS.anyDialog).length;
+    // Depois do item, uma de duas: a linha some (site até 05/11) ou abre um diálogo novo
+    // (desde 06/11, a confirmação). O diálogo só é clicado se for a confirmação DESTE arquivo.
+    const dialogsBefore = new Set(document.querySelectorAll(SELECTORS.anyDialog));
+    const newDialogs = () => [...document.querySelectorAll(SELECTORS.anyDialog)].filter((dialog) => !dialogsBefore.has(dialog));
+    const rowGone = () => {
+      const current = findModal();
+      return Boolean(current) && !listRows(current).some((candidate) => candidate.name === name);
+    };
     items[0].click();
     const outcome = await waitFor(() => {
-      if (document.querySelectorAll(SELECTORS.anyDialog).length > dialogsBefore) return 'dialog';
-      const current = findModal();
-      if (current && !listRows(current).some((candidate) => candidate.name === name)) return 'gone';
-      return null;
+      if (newDialogs().length) return 'dialog';
+      return rowGone() ? 'gone' : null;
     }, TIMING.removeMs);
-    if (outcome === 'dialog') fail(`Apareceu um diálogo inesperado ao remover «${name}» (o site não pedia confirmação). Resolva-o à mão.`);
     if (!outcome) fail(`«${name}» não sumiu da lista em ${TIMING.removeMs} ms.`);
+    if (outcome === 'dialog') {
+      const confirm = siteConfirmation(newDialogs(), name);
+      confirm.button.click();
+      // Só segue com a confirmação FECHADA, a linha fora e nenhum outro diálogo novo.
+      const confirmed = await waitFor(() => {
+        const others = newDialogs().filter((dialog) => dialog !== confirm.dialog);
+        if (others.length) return 'dialog';
+        return !confirm.dialog.isConnected && rowGone() ? 'gone' : null;
+      }, TIMING.removeMs);
+      if (confirmed === 'dialog') fail(`Apareceu outro diálogo depois de confirmar «${name}» no site. Resolva-o à mão.`);
+      if (!confirmed && confirm.dialog.isConnected) fail(`A confirmação do site para «${name}» não fechou em ${TIMING.removeMs} ms.`);
+      if (!confirmed) fail(`«${name}» não sumiu da lista em ${TIMING.removeMs} ms depois de confirmar no site.`);
+    }
 
     // A lista recarrega depois de remover (spinner «Carregando...»): só confere depois de assentar.
     const settled = await settle();
@@ -365,6 +417,6 @@
     console.log('ClearDrop: vai parar depois do arquivo da vez.');
   }
 
-  window.ClearDrop = { version: '0.2.1', scan, run, stop, SELECTORS, LABELS, TIMING };
-  console.log('ClearDrop 0.2.1 carregado. ClearDrop.scan() = ensaio · ClearDrop.run() = remover tudo · ClearDrop.stop() = parar.');
+  window.ClearDrop = { version: '0.3.0', scan, run, stop, SELECTORS, LABELS, TIMING };
+  console.log('ClearDrop 0.3.0 carregado. ClearDrop.scan() = ensaio · ClearDrop.run() = remover tudo · ClearDrop.stop() = parar.');
 })();

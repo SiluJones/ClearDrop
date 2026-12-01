@@ -5,7 +5,10 @@
  *   - «Mostrar arquivos» (data-quiet-row="context") abre a lista — medido em 2026-10-19;
  *   - menu ⋮ com um item, o outerHTML MEDIDO (tests/fixtures/menu-limbo.html), com o glifo do
  *     ícone — menu escrito à mão escondeu o FIX-001;
- *   - remoção sem confirmação e recarga da lista com spinner — medido em 2026-10-18;
+ *   - confirmação do site a cada remoção, o outerHTML MEDIDO (tests/fixtures/confirm-limbo.html,
+ *     medido em 2026-12-01): «Remover <arquivo>?», Cancelar / Remover arquivo; `siteConfirm`
+ *     troca o comportamento (none = o site até 05/11, sem confirmação; e os casos de parada);
+ *   - recarga da lista com spinner — medido em 2026-10-18;
  *   - opcional: a lista fecha num «clique fora» (pointerdown fora dela), como diálogos do site.
  * Fechar e reabrir a lista preserva o estado (os arquivos removidos continuam removidos).
  * Rodar: npm test.
@@ -15,20 +18,21 @@ const fs = require('fs');
 const path = require('path');
 const MODAL = fs.readFileSync(path.join(__dirname, 'fixtures', 'modal-limbo.html'), 'utf8');
 const MENU = fs.readFileSync(path.join(__dirname, 'fixtures', 'menu-limbo.html'), 'utf8');
+const CONFIRM = fs.readFileSync(path.join(__dirname, 'fixtures', 'confirm-limbo.html'), 'utf8');
 const EXT = path.join(__dirname, '..', 'extension');
 const CORE = fs.readFileSync(path.join(EXT, 'cleardrop.js'), 'utf8');
 const UI = fs.readFileSync(path.join(EXT, 'ui.js'), 'utf8');
 const TRIGGER = 'button[aria-haspopup="menu"]:not([data-testid])';
 
 /** Monta uma página de Projeto com a lista real e um "site" simulado que reage aos cliques. */
-function page({ menuLabel = 'Remover do projeto', confirmDialog = false, nativeSelect = false, promptAnswer = 'mapsmith',
+function page({ menuLabel = 'Remover do projeto', siteConfirm = 'measured', nativeSelect = false, promptAnswer = 'mapsmith',
   dropRow = false, listOpen = true, closeOnOutside = false, closeAfterRemovals = 0, withUi = false, stallWhileHidden = false } = {}) {
   const dom = new JSDOM(`<!doctype html><html><head><title>mapsmith - Claude</title></head><body>
     <main><button type="button" aria-label="Mostrar arquivos" data-quiet-row="context"></button></main>${MODAL}</body></html>`,
     { url: 'https://claude.ai/project/abc', runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window, d = w.document;
   Object.defineProperty(w.HTMLElement.prototype, 'innerText', { get() { return this.textContent; } });
-  const log = { alerts: [], errors: [], opens: 0 };
+  const log = { alerts: [], errors: [], opens: 0, confirms: 0 };
   w.alert = (m) => log.alerts.push(m);
   w.prompt = () => promptAnswer;
   w.console = { log() {}, table() {}, error: (m) => log.errors.push(String(m)) };
@@ -46,7 +50,22 @@ function page({ menuLabel = 'Remover do projeto', confirmDialog = false, nativeS
   const closeList = () => portal.remove();
   if (!listOpen) closeList();
   let removals = 0;
-  // "Site": abre a lista; abre menu no ⋮; remove a linha no item; recarrega a lista com spinner.
+  // "Site": abre a lista; abre menu no ⋮; no item, pede confirmação (desde 06/11) ou remove direto;
+  // na confirmação, remove a linha; recarrega a lista com spinner.
+  const rowOf = (trig) => { let r = trig; while (!r.querySelector('time')) r = r.parentElement; return r; };
+  const nameOf = (trig) => [...rowOf(trig).querySelectorAll('button')].find((b) => !b.hasAttribute('aria-haspopup') && b.getAttribute('aria-label')).getAttribute('aria-label');
+  const removeRow = (trigBtn) => setTimeout(() => {
+    rowOf(trigBtn).remove();
+    footerEl.nodeValue = (Number(footerEl.nodeValue.match(/\d+/)[0]) - 1) + ' arquivos';
+    const s = d.createElement('div'); s.setAttribute('role', 'status'); s.innerHTML = '<span data-cds="Spinner"></span>Carregando...';
+    setTimeout(() => modal.appendChild(s), 20);
+    // Com a aba oculta, o site real demora a terminar a recarga; aqui ela só termina quando a aba volta.
+    const finish = () => { if (stallWhileHidden && view.hidden) setTimeout(finish, 20); else s.remove(); };
+    setTimeout(finish, 120);
+    removals++;
+    if (closeAfterRemovals && removals === closeAfterRemovals) setTimeout(closeList, 60); // fecha no meio da recarga
+  }, 30);
+  const foreignDialog = () => { const c = d.createElement('div'); c.setAttribute('role', 'alertdialog'); c.textContent = 'Tem certeza?'; d.body.appendChild(c); };
   d.addEventListener('click', (ev) => {
     if (ev.target.closest('button[data-quiet-row="context"]')) { log.opens++; if (!portal.isConnected) d.body.appendChild(portal); return; }
     const trig = ev.target.closest(TRIGGER);
@@ -58,18 +77,24 @@ function page({ menuLabel = 'Remover do projeto', confirmDialog = false, nativeS
     const item = ev.target.closest('[role="menuitem"]');
     if (item) {
       const m = item.closest('[role="menu"]'); const trigBtn = m._row; m.remove();
-      if (confirmDialog) { const c = d.createElement('div'); c.setAttribute('role', 'alertdialog'); c.textContent = 'Tem certeza?'; d.body.appendChild(c); return; }
-      setTimeout(() => {
-        let r = trigBtn; while (!r.querySelector('time')) r = r.parentElement; r.remove();
-        footerEl.nodeValue = (Number(footerEl.nodeValue.match(/\d+/)[0]) - 1) + ' arquivos';
-        const s = d.createElement('div'); s.setAttribute('role', 'status'); s.innerHTML = '<span data-cds="Spinner"></span>Carregando...';
-        setTimeout(() => modal.appendChild(s), 20);
-        // Com a aba oculta, o site real demora a terminar a recarga; aqui ela só termina quando a aba volta.
-        const finish = () => { if (stallWhileHidden && view.hidden) setTimeout(finish, 20); else s.remove(); };
-        setTimeout(finish, 120);
-        removals++;
-        if (closeAfterRemovals && removals === closeAfterRemovals) setTimeout(closeList, 60); // fecha no meio da recarga
-      }, 30);
+      if (siteConfirm === 'none') { removeRow(trigBtn); return; }
+      if (siteConfirm === 'foreign') { foreignDialog(); return; }
+      const holder = d.createElement('div'); holder.innerHTML = CONFIRM; const c = holder.firstElementChild;
+      c.querySelector('h2').textContent = `Remover ${siteConfirm === 'otherFile' ? 'outro-arquivo.md' : nameOf(trigBtn)}?`;
+      if (siteConfirm === 'noButton') c.querySelector('[data-initial-focus] > span:last-child').textContent = 'Excluir';
+      if (siteConfirm === 'roleDialog') c.setAttribute('role', 'dialog');
+      c._row = trigBtn; d.body.appendChild(c);
+      if (siteConfirm === 'double') foreignDialog();
+      return;
+    }
+    const answer = ev.target.closest('[data-cds="ConfirmationDialog"] button');
+    if (answer) {
+      const c = answer.closest('[data-cds="ConfirmationDialog"]');
+      if (!answer.hasAttribute('data-initial-focus')) { c.remove(); return; } // Cancelar
+      log.confirms++;
+      if (siteConfirm !== 'lingers') c.remove(); // medido: o diálogo some, e a linha logo depois
+      removeRow(c._row);
+      if (siteConfirm === 'second') foreignDialog();
     }
   });
   // «Clique fora» fecha a lista, ouvindo na captura do document, como diálogos costumam fazer.
@@ -113,16 +138,41 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'OK  ' : 'FALHA'} 
     check('3 rodape divergente para', r === null && /rodapé diz 35 e a lista tem 34/.test(p.log.alerts[0] || ''), (p.log.alerts[0] || '').split('\n')[0]); }
   // 4. Remoção completa, com spinner de recarga a cada arquivo.
   { const p = page(); const res = await p.w.ClearDrop.run();
-    check('4 run esvazia o Projeto', res.status === 'done' && p.rows() === 0 && /^0 arquivos$/.test(p.footerEl.nodeValue), `status=${res.status} linhas=${p.rows()} rodape="${p.footerEl.nodeValue}"`); }
+    check('4 run esvazia o Projeto, confirmando no site', res.status === 'done' && p.rows() === 0 && /^0 arquivos$/.test(p.footerEl.nodeValue) && p.log.confirms === 35 && !p.d.querySelector('[role="alertdialog"]'), `status=${res.status} linhas=${p.rows()} rodape="${p.footerEl.nodeValue}" confirmacoes=${p.log.confirms}`); }
+  // 4b. Site sem confirmação (como até 05/11): continua funcionando.
+  { const p = page({ siteConfirm: 'none' }); const res = await p.w.ClearDrop.run();
+    check('4b run sem confirmacao do site', res.status === 'done' && p.rows() === 0 && p.log.confirms === 0, `status=${res.status} linhas=${p.rows()}`); }
   // 5. Nome digitado errado: nada sai.
   { const p = page({ promptAnswer: 'outro' }); const res = await p.w.ClearDrop.run();
     check('5 confirmacao errada cancela', res.status === 'cancelled' && p.rows() === 35 && p.log.alerts.length === 0); }
   // 6. Menu com rótulo inesperado: para no 1º, nada sai.
   { const p = page({ menuLabel: 'Excluir' }); await p.w.ClearDrop.run();
     check('6 menu inesperado para', p.rows() === 35 && /não é o esperado: «Excluir»/.test(p.log.alerts[0] || '') && /Removidos 0 de 35/.test(p.log.alerts[0] || ''), (p.log.alerts[0] || '').replace(/\n/g, ' / ')); }
-  // 7. Diálogo inesperado depois de «Remover»: para sem clicar nele.
-  { const p = page({ confirmDialog: true }); await p.w.ClearDrop.run();
-    check('7 dialogo inesperado para', /diálogo inesperado/.test(p.log.alerts[0] || '') && p.d.querySelector('[role="alertdialog"]'), (p.log.alerts[0] || '').split('\n')[0]); }
+  // 7. Diálogo que não é a confirmação medida (sem título): para sem clicar nele.
+  { const p = page({ siteConfirm: 'foreign' }); await p.w.ClearDrop.run();
+    check('7 dialogo inesperado para', /diálogo inesperado/.test(p.log.alerts[0] || '') && p.d.querySelector('[role="alertdialog"]') && p.rows() === 35, (p.log.alerts[0] || '').split('\n')[0]); }
+  // 7a. A fixture da confirmação é a medida: título pelo aria-labelledby e os dois botões.
+  { const p = page(); const h = p.d.createElement('div'); h.innerHTML = CONFIRM; p.d.body.appendChild(h); const c = h.firstElementChild;
+    const title = p.d.getElementById(c.getAttribute('aria-labelledby')); const labels = [...c.querySelectorAll('button')].map((b) => b.textContent.trim());
+    check('7a fixture da confirmacao e a medida', c.getAttribute('role') === 'alertdialog' && title && title.textContent === 'Remover teste-cleardrop.txt?' && labels.join('|') === 'Cancelar|Remover arquivo', `${title && title.textContent} ${labels.join('|')}`); }
+  // 7b. Confirmação que nomeia OUTRO arquivo: para sem confirmar.
+  { const p = page({ siteConfirm: 'otherFile' }); await p.w.ClearDrop.run();
+    check('7b confirmacao de outro arquivo para', p.log.confirms === 0 && p.rows() === 35 && /não nomeia este arquivo: «Remover outro-arquivo\.md\?»/.test(p.log.alerts[0] || '') && /Removidos 0 de 35/.test(p.log.alerts[0] || ''), (p.log.alerts[0] || '').split('\n')[0]); }
+  // 7c. Botão de confirmar com outro rótulo: para sem clicar.
+  { const p = page({ siteConfirm: 'noButton' }); await p.w.ClearDrop.run();
+    check('7c botao de confirmar inesperado para', p.log.confirms === 0 && p.rows() === 35 && /0 botões de confirmar/.test(p.log.alerts[0] || ''), (p.log.alerts[0] || '').split('\n')[0]); }
+  // 7d. A confirmação não fecha depois do clique (a linha sai): para no primeiro, sem seguir.
+  { const p = page({ siteConfirm: 'lingers' }); await p.w.ClearDrop.run();
+    check('7d confirmacao que nao fecha para', p.log.confirms === 1 && /não fechou/.test(p.log.alerts[0] || '') && /Removidos 0 de 35/.test(p.log.alerts[0] || ''), (p.log.alerts[0] || '').split('\n')[0]); }
+  // 7f. A mesma confirmação, mas com role="dialog" (o site mudou de novo): para sem clicar.
+  { const p = page({ siteConfirm: 'roleDialog' }); await p.w.ClearDrop.run();
+    check('7f confirmacao com outro role para', p.log.confirms === 0 && p.rows() === 35 && /não é a confirmação do site/.test(p.log.alerts[0] || ''), (p.log.alerts[0] || '').split('\n')[0]); }
+  // 7g. Dois diálogos novos de uma vez: para sem clicar em nenhum.
+  { const p = page({ siteConfirm: 'double' }); await p.w.ClearDrop.run();
+    check('7g dois dialogos novos param', p.log.confirms === 0 && p.rows() === 35 && /2 diálogos novos/.test(p.log.alerts[0] || ''), (p.log.alerts[0] || '').split('\n')[0]); }
+  // 7e. Outro diálogo aparece depois de confirmar: para.
+  { const p = page({ siteConfirm: 'second' }); await p.w.ClearDrop.run();
+    check('7e outro dialogo depois de confirmar para', p.log.confirms === 1 && /outro diálogo depois de confirmar/.test(p.log.alerts[0] || ''), (p.log.alerts[0] || '').split('\n')[0]); }
   // 8. stop() no meio: para entre arquivos e informa o progresso; rodar de novo continua.
   { const p = page(); const running = p.w.ClearDrop.run(); setTimeout(() => p.w.ClearDrop.stop(), 400); await running;
     const parcial = p.rows(); const msg = p.log.alerts[0] || '';

@@ -104,7 +104,7 @@
       card.append(
         el('h2', `Remover ${state.footer} arquivo(s) do Projeto «${state.project}»?`),
         list,
-        el('p', 'Não há como desfazer: o site não pede confirmação.', 'warn'),
+        el('p', 'Não há como desfazer: o ClearDrop confirma no site cada arquivo desta lista.', 'warn'),
         actions,
       );
       cancel.focus();

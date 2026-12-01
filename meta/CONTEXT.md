@@ -62,7 +62,7 @@ Medido em 2026-10-17 sobre `261017-0707.html` (outerHTML real, Projeto com 35 ar
     - o título vem por `aria-labelledby` → `h2` «Remover teste-cleardrop.txt?», que nomeia o arquivo exato; a descrição vem por `aria-describedby` → `p` «Essa ação não pode ser desfeita.»;
     - os botões são «Cancelar» e «Remover arquivo», nessa ordem, ambos `type="button"`, **sem** `aria-label` e **sem** `data-testid`; o foco inicial (`data-initial-focus`) fica em **Remover arquivo**;
     - depois do clique em «Remover arquivo», o diálogo some e a linha some 7 ms depois; não apareceu `role="status"` nem `role="alert"`. Não medido: quanto tempo o diálogo fica aberto depois do clique.
-  - O ClearDrop 0.2.1 trata esse diálogo como inesperado e para (F2.2).
+  - O ClearDrop 0.2.1 trata esse diálogo como inesperado e para. A 0.3.0 o confirma só quando é a confirmação do arquivo da vez (DEC-007).
   - **A lista recarrega ~2 s depois:** aparecia um `[role="status"]` com spinner («Carregando...»; medido em 18/10). É preciso esperar ele sumir antes de conferir. Em 01/12 ele não apareceu nos 45 s observados; o `settle()` aceita isso, porque exige só um período sem spinner.
   - **O menu pode aparecer duas vezes no mesmo instante:** usar só o aberto, `[role="menu"][data-open]`.
 - **Botão que abre a lista (medido na conta Free em 19/10):** `<button aria-label="Mostrar arquivos" data-quiet-row="context">` na página do Projeto. A âncora é `button[data-quiet-row="context"]`, que não depende do idioma; a lista abre ~60 ms depois do clique. No layout novo o rótulo é «Mostrar contexto» (não medido se tem o mesmo atributo; lá o ClearDrop recusa de qualquer jeito).

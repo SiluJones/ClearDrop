@@ -2,6 +2,16 @@
 
 > Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/) + [SemVer](https://semver.org/lang/pt-BR/). Entradas novas no topo.
 
+## [0.3.0] — 2026-12-01
+> A validar na conta Free (roteiro da wo0008).
+
+### Corrigido
+- 0.3.0: desde 06/11 o site pede confirmação a cada remoção, e a 0.2.1 parava no primeiro arquivo com «Apareceu um diálogo inesperado». O ClearDrop agora confirma, mas só quando o diálogo é a confirmação do site para o arquivo da vez: título «Remover <nome>?» e botão «Remover arquivo». Qualquer outro diálogo continua parando tudo (DEC-007).
+### Adicionado
+- Fixture da confirmação medida em 01/12 (`tests/fixtures/confirm-limbo.html`). Casos novos: 4b (o site sem confirmação) e 7a–7g (fixture, outro arquivo, outro botão, outro `role`, dois diálogos, confirmação que não fecha, diálogo depois de confirmar). São 40 verificações.
+### Modificado
+- Os textos da janela, do Console e do README dizem que o ClearDrop confirma no site.
+
 ## [0.2.1] — 2026-10-20
 > Validada na conta Free: o «asehub» terminou (14 arquivos) com a janela minimizada por um tempo.
 
