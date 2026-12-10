@@ -3,7 +3,7 @@
 > Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/) + [SemVer](https://semver.org/lang/pt-BR/). Entradas novas no topo.
 
 ## [0.3.0] — 2026-12-01
-> A validar na conta Free (roteiro da wo0008).
+> Validada na conta Free em 10/12: o «asehub» (conta «Catha») esvaziou 7/7, passando pela confirmação do site.
 
 ### Corrigido
 - 0.3.0: desde 06/11 o site pede confirmação a cada remoção, e a 0.2.1 parava no primeiro arquivo com «Apareceu um diálogo inesperado». O ClearDrop agora confirma, mas só quando o diálogo é a confirmação do site para o arquivo da vez: título «Remover <nome>?» e botão «Remover arquivo». Qualquer outro diálogo continua parando tudo (DEC-007).

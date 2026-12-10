@@ -36,7 +36,7 @@
 - [x] Medir o DOM do diálogo de confirmação (01/12, conta «Catha»: `../referencia/free-261124-observa-confirmacao.md`).
 - [x] Núcleo 0.3.0: tratar a confirmação esperada e seguir parando em qualquer outro diálogo (DEC-007); fixture medida; 40 verificações e 7 mutações (01/12, wo0008).
 - [ ] Ícone: PNG 16/32/48/128 em `extension/icons/` + `icons` e `action.default_icon` no manifest.
-- [ ] Roteiro na conta Free.
+- [x] Roteiro na conta Free (10/12, conta «Catha»): «asehub» 7/7 com a confirmação do site, até «Pronto».
 
 ## 🔵 F3 — Robustez
 **Objetivo:** sobreviver à próxima mudança de layout ou falhar alto.

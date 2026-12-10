@@ -5,30 +5,29 @@
 ---
 
 ## Versão Atual
-**0.3.0** — 2026-12-01 (wo0008) — confirma a confirmação do site só para o arquivo da vez (DEC-007). **Falta validar no site** (roteiro da wo0008). A 0.2.1 está parada desde 06/11.
+**0.3.0** — 2026-12-01 (`7dc49b8`) — confirma a confirmação do site só para o arquivo da vez (DEC-007). **Validada em 10/12** na conta Free: «asehub» 7/7.
 
 ## ✅ Funcionando
-- Extensão 0.2.1, **até 05/11**; a 0.3.0 trata a confirmação nova, mas ainda não rodou no site:
-  - ícone → abre a lista sozinho → janela com Cancelar/Remover → progresso com Parar → «Pronto»;
-  - continua com a janela minimizada, só mais devagar;
+- Extensão 0.3.0 [prints de 10/12 vistos pelo chat]:
+  - ícone → janela com a lista e Cancelar/Remover → confirma no site arquivo a arquivo → progresso → «Pronto»;
+  - continua com a janela minimizada, só mais devagar (validado na 0.2.1; não refeito na 0.3.0);
   - recusa no layout com «Selecionar».
 - `npm test`: 40 OK na 0.3.0, com 7 mutações derrubadas (medido pelo chat em 01/12).
 
 ## 🔧 Em Progresso
-- **F2.2 — confirmação do site:** medida em 01/12 e tratada na 0.3.0 (DEC-007). Falta o roteiro na conta Free.
 - **Ícone próprio:** pedido do dono em 06/11 (o «C» genérico colide com outra extensão dele); desenho em aberto.
 
 ## ❌ Quebrado / Com Problema
-- **0.2.1 não remove nada desde 06/11:** o site abre «Remover <arquivo>? / Essa ação não pode ser desfeita.» e o ClearDrop para. A correção é a 0.3.0, ainda não validada no site.
 - `extension/Terra.pdf` (4,8 MB) está não rastreado DENTRO da pasta que o Chrome carrega, desde 21/10; o dono decide (recomendação do chat: tirar de `extension/`).
 
 ## 📋 Backlog (curto prazo — itens acionáveis)
-- [ ] Dono roda o roteiro da 0.3.0 na conta Free (wo0008, «Depois de aplicar»).
 - [ ] Dono decide `extension/Terra.pdf`.
 - [ ] Dono decide sobre a pausa mais curta entre arquivos (IDEAS, 21/10; sem resposta até 24/11).
-- [ ] Template-update do KCM v1.162.1 chegou em 24/11 (`../261124-kcm-update-dev-v1.162.1/`): merge pendente. O pacote fica na pasta-pai até o merge fechar.
+- [ ] Template-update do KCM: chegou o v1.172.0 em 10/12 (`../261210-kcm-update-dev-v1.172.0/`), que substitui o v1.162.1 de 24/11, nunca mesclado. Merge pendente, numa conversa à parte. O pacote fica na pasta-pai até o merge fechar.
 
 ## 💬 Última conversa
+**2026-12-10** — wo0008 aplicada (`7dc49b8`, empurrada, 40 OK). 0.3.0 validada na conta «Catha»: o «asehub» esvaziou 7/7 passando pela confirmação do site, até «Pronto» e «0 arquivo» [5 prints de 10/12]. Falta o ícone para fechar a F2.2.
+
 **2026-12-01** — Confirmação do site medida (conta «Catha»). O dono decidiu que o ClearDrop confirma só o arquivo da vez (DEC-007). Núcleo 0.3.0 com fixture medida, 40 verificações e 7 mutações; vai pela wo0008.
 
 **2026-11-24** — Fecho da conversa longa (17/10–24/11), com handoff em `../261124-HANDOFF-BRIEF.md`. Registrados: a confirmação do site que parou o ClearDrop (06/11), o pedido de ícone, o `Terra.pdf`, o template-update do KCM e as decisões do dono de 21/10 — os prints do README ficam no GitHub; o projeto estava em manutenção [relatado pelo dono].
