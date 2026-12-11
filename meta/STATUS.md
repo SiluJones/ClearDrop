@@ -5,7 +5,7 @@
 ---
 
 ## Versão Atual
-**0.3.0** — 2026-12-01 (`7dc49b8`) — confirma a confirmação do site só para o arquivo da vez (DEC-007). **Validada em 10/12** na conta Free: «asehub» 7/7.
+**0.4.0** — 2026-12-11 — ícone próprio (gota com «×»); **falta ver na barra do Chrome**. A 0.3.0 (`7dc49b8`, confirmação do site, DEC-007) foi validada em 10/12: «asehub» 7/7.
 
 **Método C (DEC-008) — alarme:** erros que chegaram a commit: 0 · WOs seguidas paradas por conteúdo: 0.
 
@@ -17,7 +17,7 @@
 - `npm test`: 40 OK na 0.3.0, com 7 mutações derrubadas (medido pelo chat em 01/12).
 
 ## 🔧 Em Progresso
-- **Ícone próprio:** pedido do dono em 06/11 (o «C» genérico colide com outra extensão dele); desenho em aberto.
+- **Ícone próprio (0.4.0):** o dono escolheu a gota com «×» em 11/12; os PNGs e o manifest estão gravados e o `npm test` deu 40 OK na cópia do chat. Falta o dono conferir na barra (clara e escura) que ele se distingue do outro «C». Com isso, a F2.2 fecha.
 
 ## ❌ Quebrado / Com Problema
 - `extension/Terra.pdf` (4,8 MB) está não rastreado DENTRO da pasta que o Chrome carrega, desde 21/10; o dono decide (recomendação do chat: tirar de `extension/`).
@@ -27,6 +27,8 @@
 - [ ] Dono decide sobre a pausa mais curta entre arquivos (IDEAS, 21/10; sem resposta até 24/11).
 
 ## 💬 Última conversa
+**2026-12-11 (3ª)** — Ícone: três propostas, e o dono escolheu a A (gota com «×»). PNGs gerados no disco do dono, manifest e versão 0.4.0; 40 OK. Vai por bloco de git (método C, sem WO).
+
 **2026-12-11** — Merge do KCM v1.172.0 **fechado** (o projeto estava na v1.126.0): wo0010 aplicada (`ccfa354`, empurrada) e Instruções recoladas no painel (conferido pelo chat no contexto do turno). CEREBRO e Instruções fundidos com o pacote de base; GUIA-DO-KIT novo; skills, molde de WO, modelo de análise e LOG-TEMPLATE do pacote. Método C adotado (DEC-008); licença MIT (DEC-009).
 
 **2026-12-10** — wo0008 aplicada (`7dc49b8`, empurrada, 40 OK). 0.3.0 validada na conta «Catha»: o «asehub» esvaziou 7/7 passando pela confirmação do site, até «Pronto» e «0 arquivo» [5 prints de 10/12]. Falta o ícone para fechar a F2.2.

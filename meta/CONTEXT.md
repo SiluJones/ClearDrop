@@ -35,7 +35,8 @@ ClearDrop/                      # pasta-pai, FORA do Git: notas, medições, cap
     │   ├── manifest.json       # MV3; content scripts em claude.ai/*; sem permissões extras
     │   ├── background.js       # service worker: clique no ícone → mensagem à aba
     │   ├── cleardrop.js        # o núcleo (também é o que se cola no Console)
-    │   └── ui.js               # a janela: confirmação, progresso, Parar, resultado (Shadow DOM)
+    │   ├── ui.js               # a janela: confirmação, progresso, Parar, resultado (Shadow DOM)
+    │   └── icons/              # icon16/32/48/128.png: a gota com «×» (0.4.0)
     ├── tests/                  # jsdom sobre os outerHTML medidos (fixtures/); `npm test`
     ├── meta/                   # contexto (CEREBRO, CONTEXT, STATUS...); workorders/; analises/
     └── logs/                   # diário, um arquivo por dia

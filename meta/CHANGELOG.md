@@ -2,6 +2,12 @@
 
 > Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/) + [SemVer](https://semver.org/lang/pt-BR/). Entradas novas no topo.
 
+## [0.4.0] — 2026-12-11
+> A validar na barra do Chrome (roteiro no fecho do turno de 11/12).
+
+### Adicionado
+- Ícone próprio: uma gota coral com «×» branco, em PNG de 16, 32, 48 e 128 px em `extension/icons/`. O `manifest.json` ganha `icons` e `action.default_icon`. Na barra, o ClearDrop deixa de ser o «C» genérico que se confundia com outra extensão do dono.
+
 ## [0.3.0] — 2026-12-01
 > Validada na conta Free em 10/12: o «asehub» (conta «Catha») esvaziou 7/7, passando pela confirmação do site.
 

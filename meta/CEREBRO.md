@@ -66,6 +66,7 @@
 
 Comece vazia e escreva quando doer duas vezes: técnica que você precisou explicar de novo é candidata. Formato livre — uma linha por item, com o nome do lugar onde ela vale. Se um item virar regra geral do projeto, promova-o para o corpo do CEREBRO e deixe aqui só o caso particular.
 
+- **Binário (PNG, imagem) se gera no disco do dono, nunca se transfere.** Rode o gerador no `device_bash`; o `cairocffi` instala com `pip install --user`. Já houve dois casos: base64 longo corrompeu (18/10), e a cópia pela ponte (`device_commit_files`) acrescentou um chunk `caBX` de ~6 KB a cada PNG (11/12). O sha1 muda nos dois. (Vale para `extension/icons/` e `docs/img/`.)
 - **Escapes `\uXXXX` no texto de comando do chat viram o próprio caractere** antes de chegar ao shell ou ao Python — e caractere de uso privado é invisível (foi assim que surgiu o FIX-001 e quase saíram dois arquivos com `U+E000` literal). Ao gravar código com `\u`, escreva um marcador ASCII (ex.: `__BSU__`) e troque no destino com `chr(92)+'u'`; confira por `sha1sum`. O caso 20 do `npm test` falha se algum arquivo da extensão tiver o caractere literal. (Vale para todo arquivo que o chat grava: `extension/`, `tests/`.)
 
 ## Princípios de trabalho

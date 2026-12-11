@@ -1,5 +1,5 @@
 /**
- * ClearDrop 0.3.0 — esvazia os arquivos de conhecimento do Projeto aberto no claude.ai.
+ * ClearDrop 0.4.0 — esvazia os arquivos de conhecimento do Projeto aberto no claude.ai.
  *
  * Alvo: o layout «limbo» (lista «Arquivos» SEM o botão «Selecionar»). No layout com
  * «Selecionar», a exclusão em lote é nativa e o ClearDrop se recusa a rodar (DEC-004).
@@ -417,6 +417,6 @@
     console.log('ClearDrop: vai parar depois do arquivo da vez.');
   }
 
-  window.ClearDrop = { version: '0.3.0', scan, run, stop, SELECTORS, LABELS, TIMING };
-  console.log('ClearDrop 0.3.0 carregado. ClearDrop.scan() = ensaio · ClearDrop.run() = remover tudo · ClearDrop.stop() = parar.');
+  window.ClearDrop = { version: '0.4.0', scan, run, stop, SELECTORS, LABELS, TIMING };
+  console.log('ClearDrop 0.4.0 carregado. ClearDrop.scan() = ensaio · ClearDrop.run() = remover tudo · ClearDrop.stop() = parar.');
 })();
