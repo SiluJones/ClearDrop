@@ -30,12 +30,12 @@
 - [x] Roteiro manual na conta Free (20/10): fora de Projeto mostra «!»; entrando pela barra lateral abre a lista sozinho; Cancelar, Parar e continuar, «Pronto» — 5/5.
 - Achado no uso: com a janela minimizada, parou em 19/33 por estouro de tempo — FIX-002 na 0.2.1, validada em 20/10 (o «asehub» terminou com a janela minimizada).
 
-## 🟡 F2.2 — Confirmação do site e ícone *(em curso — aberta em 24/11)*
+## 🟢 F2.2 — Confirmação do site e ícone *(concluída 2026-12-11, 0.4.0 — DEC-007)*
 **Objetivo:** voltar a esvaziar no layout «limbo» agora que «Remover do projeto» abre a confirmação «Remover <arquivo>? Essa ação não pode ser desfeita.» (desde 06/11), e dar à extensão um ícone próprio.
 **Critério de conclusão:** na conta Free, ícone → Remover esvazia um Projeto descartável passando pela confirmação do site arquivo a arquivo, confirmando só o diálogo cujo título nomeia o arquivo da vez; o ícone se distingue do outro «C» da barra.
 - [x] Medir o DOM do diálogo de confirmação (01/12, conta «Catha»: `../referencia/free-261124-observa-confirmacao.md`).
 - [x] Núcleo 0.3.0: tratar a confirmação esperada e seguir parando em qualquer outro diálogo (DEC-007); fixture medida; 40 verificações e 7 mutações (01/12, wo0008).
-- [x] Ícone: PNG 16/32/48/128 em `extension/icons/` + `icons` e `action.default_icon` no manifest (0.4.0, 11/12: gota com «×»). Falta conferir na barra.
+- [x] Ícone: PNG 16/32/48/128 em `extension/icons/` + `icons` e `action.default_icon` no manifest (0.4.0, 11/12: gota com «×»); conferido na barra pelo print de 11/12.
 - [x] Roteiro na conta Free (10/12, conta «Catha»): «asehub» 7/7 com a confirmação do site, até «Pronto».
 
 ## 🔵 F3 — Robustez
