@@ -17,7 +17,6 @@
 - `npm test`: 40 OK na 0.3.0, com 7 mutações derrubadas (medido pelo chat em 01/12).
 
 ## 🔧 Em Progresso
-- **Merge do KCM v1.172.0:** fusão gravada pelo chat em 11/12 e versionada pela wo0010. **Só fecha quando o dono colar o `INSTRUCOES-DO-PROJETO.md` fundido no painel** (ver Backlog). Depois disso, a pasta do pacote vai para `../notas-arquivadas/`.
 - **Ícone próprio:** pedido do dono em 06/11 (o «C» genérico colide com outra extensão dele); desenho em aberto.
 
 ## ❌ Quebrado / Com Problema
@@ -26,10 +25,9 @@
 ## 📋 Backlog (curto prazo — itens acionáveis)
 - [ ] Dono decide `extension/Terra.pdf`.
 - [ ] Dono decide sobre a pausa mais curta entre arquivos (IDEAS, 21/10; sem resposta até 24/11).
-- [ ] **Dono cola o `INSTRUCOES-DO-PROJETO.md` fundido no painel do Projeto** (Projeto → Instruções) e confirma. Até lá, o chat lê o texto velho (o painel ainda diz «# Projeto: [NOME]»).
 
 ## 💬 Última conversa
-**2026-12-11** — Merge do KCM v1.172.0 (o projeto estava na v1.126.0). CEREBRO e Instruções fundidos com o pacote de base; GUIA-DO-KIT novo; skills, molde de WO, modelo de análise e LOG-TEMPLATE do pacote. Método C adotado (DEC-008); licença MIT (DEC-009). Vai pela wo0010; fecha quando o painel for recolado.
+**2026-12-11** — Merge do KCM v1.172.0 **fechado** (o projeto estava na v1.126.0): wo0010 aplicada (`ccfa354`, empurrada) e Instruções recoladas no painel (conferido pelo chat no contexto do turno). CEREBRO e Instruções fundidos com o pacote de base; GUIA-DO-KIT novo; skills, molde de WO, modelo de análise e LOG-TEMPLATE do pacote. Método C adotado (DEC-008); licença MIT (DEC-009).
 
 **2026-12-10** — wo0008 aplicada (`7dc49b8`, empurrada, 40 OK). 0.3.0 validada na conta «Catha»: o «asehub» esvaziou 7/7 passando pela confirmação do site, até «Pronto» e «0 arquivo» [5 prints de 10/12]. Falta o ícone para fechar a F2.2.
 
