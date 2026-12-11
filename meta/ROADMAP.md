@@ -38,11 +38,11 @@
 - [x] Ícone: PNG 16/32/48/128 em `extension/icons/` + `icons` e `action.default_icon` no manifest (0.4.0, 11/12: gota com «×»); conferido na barra pelo print de 11/12.
 - [x] Roteiro na conta Free (10/12, conta «Catha»): «asehub» 7/7 com a confirmação do site, até «Pronto».
 
-## 🔵 F3 — Robustez
+## 🟡 F3 — Robustez *(próxima — em análise desde 11/12: `meta/analises/261211-ANALISE-f3-robustez.md`)*
 **Objetivo:** sobreviver à próxima mudança de layout ou falhar alto.
 - Autodiagnóstico de seletores; estudo da forma D (só observação).
 
-## 🔵 F4 — Publicação *(sem data)*
+## 🔵 F4 — Publicação *(sem data — o dono adiou em 11/12: «não faremos agora»)*
 - Leitura dos termos de uso; README com prints; talvez loja.
 
 ---

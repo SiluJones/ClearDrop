@@ -17,15 +17,16 @@
 - `npm test`: 40 OK na 0.3.0, com 7 mutações derrubadas (medido pelo chat em 01/12).
 
 ## 🔧 Em Progresso
+- **F3 — robustez:** análise `meta/analises/261211-ANALISE-f3-robustez.md` em discussão. O problema é o ciclo de 34 dias entre a quebra de 06/11 e a correção validada, não a falta de parada.
 
 ## ❌ Quebrado / Com Problema
-- `extension/Terra.pdf` (4,8 MB) está não rastreado DENTRO da pasta que o Chrome carrega, desde 21/10; o dono decide (recomendação do chat: tirar de `extension/`).
 
 ## 📋 Backlog (curto prazo — itens acionáveis)
-- [ ] Dono decide `extension/Terra.pdf`.
-- [ ] Dono decide sobre a pausa mais curta entre arquivos (IDEAS, 21/10; sem resposta até 24/11).
+- [ ] Dono decide o ponto da análise da F3: A (diagnóstico na parada) + B («Conferir») numa 0.5.0, com a forma D adiada?
 
 ## 💬 Última conversa
+**2026-12-11 (5ª)** — Decisões do dono: `Terra.pdf` sai de `extension/` (movido para a pasta-pai, fora do repo); a pausa fica como está (IDEAS → Descartadas); a próxima frente é a F3; a F4 fica para depois. Aberta a análise da F3.
+
 **2026-12-11 (4ª)** — 0.4.0 empurrada (`9348072`) e o ícone conferido na barra pelo print de 11/12: a gota coral aparece entre as outras extensões, sem «C» genérico. **F2.2 concluída.** O handoff de 24/11 foi arquivado.
 
 **2026-12-11 (3ª)** — Ícone: três propostas, e o dono escolheu a A (gota com «×»). PNGs gerados no disco do dono, manifest e versão 0.4.0; 40 OK. Vai por bloco de git (método C, sem WO).

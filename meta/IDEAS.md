@@ -11,13 +11,6 @@ O pedido original: um botão na página do Projeto (ou no ícone da extensão) q
 ---
 
 ## 🤖 Ideias Ativas — Assistente
-### 2026-10-21 — Encurtar a pausa entre arquivos (pergunta do dono)
-Hoje um arquivo leva ~3 s, medidos pelos prints de 20/10 (3 arquivos em ~10 s):
-- **~1,3 s:** o site removendo; não dá para mudar.
-- **~1,5 s:** a espera até a lista assentar; protege as conferências, e não se mexe.
-- **0,7–1,4 s:** a pausa de propósito.
-Baixar a pausa para 0,3–0,6 s economiza ~0,6 s por arquivo (~20%: 33 arquivos de ~1,6 para ~1,3 min). O risco é baixo, porque a correção não depende da pausa: cada remoção é conferida pelo rodapé e pela lista. Fica à escolha do dono.
-
 ### 2026-10-20 — Progresso no título da aba
 Enquanto remove, trocar o título da aba para «ClearDrop 19/33 — asehub» (e devolver no fim): dá para acompanhar pela barra de tarefas com a janela minimizada. Mexe no título do site; só se o dono quiser.
 
@@ -52,7 +45,7 @@ Baixar um `.txt` com os nomes, tamanhos e datas excluídos — recibo do que sai
 
 ## 🛌 Adiadas
 - **Bookmarklet do trecho** — preterido pela extensão em 19/10 (DEC-006) — **volta quando** o dono quiser usar o ClearDrop num navegador onde não possa instalar extensão.
-- **Forma D — repetir a requisição que a página faz ao excluir** — adiada porque é interface interna não documentada e exige leitura dos termos de uso — **volta quando** A/B quebrarem por layout duas vezes, ou se a exclusão por clique se mostrar lenta demais com 100+ arquivos. Medir só método, caminho e status (captura de tela), nunca HAR.
+- **Forma D — repetir a requisição que a página faz ao excluir** — adiada porque é interface interna não documentada e exige leitura dos termos de uso. O gatilho antigo («A/B quebrarem por layout duas vezes») foi atingido em 06/11, e a análise da F3 (`analises/261211-ANALISE-f3-robustez.md`) recomenda manter adiada — **volta quando** o diagnóstico embutido não bastar para corrigir uma quebra em um dia, ou se a exclusão por clique se mostrar lenta demais com 100+ arquivos. Medir só método, caminho e status (captura de tela), nunca HAR.
 - **Publicar na Chrome Web Store** — adiada porque exige ler os termos de uso sobre automação de interface — **volta quando** a extensão estiver estável para o dono por um mês.
 - **Rótulos multilíngues (en/pt-BR)** — adiada até medir se o item Excluir e a confirmação têm âncora sem texto — **volta quando** a análise de seletores mostrar dependência de texto.
 
@@ -64,6 +57,7 @@ Baixar um `.txt` com os nomes, tamanhos e datas excluídos — recibo do que sai
 ---
 
 ## 🚫 Descartadas
+- **Encurtar a pausa entre arquivos** (21/10) — o dono decidiu manter a pausa em 11/12. O ganho seria de ~20% (de 0,7–1,4 s para 0,3–0,6 s por arquivo); o risco era baixo, mas não compensou.
 - **Forma C — userscript (Tampermonkey/Violentmonkey)** — descartada porque depende de outra extensão instalada e não ganha nada sobre B.
 - **Forma E — criar Projeto novo em vez de esvaziar** — descartada porque perde o histórico de conversas do Projeto.
 - **Forma F — pedir ao Claude in Chrome que clique** — descartada como solução: lenta, gasta uso, é o trabalho repetitivo que a ferramenta deve fazer. (Continua válida para **medir** o DOM, se o dono preferir.)
