@@ -87,3 +87,9 @@ Baixar um `.txt` com os nomes, tamanhos e datas excluídos — recibo do que sai
 - **2026-10-18** Levar arquivo do ambiente do chat para o disco por base64 longo (13 KB) corrompeu na transcrição; texto puro conferido por `sha1sum`, e regenerar o derivado no próprio disco, funcionou de primeira. Bom padrão para o kit.
 - **2026-10-18** Medir UI efêmera (confirmação) com trecho que roda no instante certo falhou duas vezes; o que funciona é um observador (`MutationObserver`) que roda ANTES da ação manual e registra o que aparecer. Bom padrão para o kit.
 - **2026-10-17** Seção «Feedback para o ASU» removida do IDEAS: este projeto não usa o ASU.
+- **2026-12-11** No merge do KCM v1.172.0, o `git diff <commit de geração> HEAD` de cada arquivo separou numa medida o que era deste projeto (1 bloco no CEREBRO, o título e 2 linhas no CLAUDE.md, 10 linhas no `.gitignore`, 3 permissões) do texto do kit v1.126. Isso dispensou comparar 470 linhas de CEREBRO à mão. Vale como primeiro passo padrão do merge, quando o projeto versiona desde a geração.
+- **2026-12-11** A mensagem do dono nomeava a pasta do pacote `261211-…`, e no disco ela era `261210-…`, com a mesma versão. A data no nome do pacote não é a da mensagem; o que identifica o pacote é a linha `- Kit:` do manifesto.
+
+---
+
+> **Fim do IDEAS.** Acréscimo entra sob o título da seção certa, nunca aqui embaixo: o fim do arquivo é a seção de feedback, e o que cai nela se perde do lugar dele.

@@ -174,3 +174,38 @@ Desde 06/11, «Remover do projeto» abre a confirmação «Remover <arquivo>? / 
 - O rótulo em inglês (`Remove … ?` / `Remove file`) não foi medido: se for outro, o ClearDrop para com mensagem, sem clicar.
 - Nome de arquivo com espaços duplos não casa com o título, que tem os espaços colapsados: para com mensagem. É raro, e é a direção segura.
 - Testes 4 (o site confirma), 4b (o site sem confirmação) e 7, 7a–7g (cada condição do item 3 e do item 4). Cada condição tem uma mutação que a derruba.
+
+---
+
+## DEC-008 — Método C: o chat grava tudo, a WO só confere e só quando se paga
+**Data:** 2026-12-11 · **Status:** aceita (decidida pelo dono: «Método C sim», 11/12)
+
+### Contexto
+O template-update do KCM v1.172.0 traz o método C para o canal pasta com o Code. Na prática, este projeto já trabalhava assim desde a wo0005: o chat gravava código e docs, inclusive STATUS e DECISIONS, e a WO só conferia os hashes e versionava. Mas não havia decisão escrita, e o `CLAUDE.md` ainda dizia «append-only pelo Code».
+
+### Decisão
+1. O chat grava na pasta tudo o que entra no commit: código e documentos, STATUS e DECISIONS inclusive. Com build ou teste, roda-os antes, numa cópia do HEAD.
+2. A WO de conferência (forma «conferencia» do molde) só vem quando se paga, com o motivo na primeira linha. Os motivos estão no CEREBRO, «Desenvolvimento no Claude Code». Sem WO, o chat entrega o bloco de git num bloco só, com `git -C`.
+3. O Code confere, roda a validação, commita, empurra e relata. Ele não escreve em doc.
+4. **Alarme:** um erro que chegue a commit, ou duas WOs seguidas paradas por conteúdo, suspende o método, e a WO seguinte vai na forma «edições». O STATUS conta os dois.
+
+### Alternativas consideradas
+- **Manter a forma «edições»** (o Code escreve STATUS e DECISIONS): contradiz a prática desde outubro e põe dois escritores nos mesmos arquivos.
+
+### Consequências
+- `CLAUDE.md`, a skill `wrap` e o CEREBRO seguem o método C desde o merge do v1.172.0.
+- WO só de registro (como a wo0009) deixa de se pagar e vira bloco de git.
+
+---
+
+## DEC-009 — Licença MIT
+**Data:** 2026-12-11 · **Status:** aceita (decidida pelo dono: «repositório público, licença MIT», 11/12)
+
+### Contexto
+O repositório `SiluJones/ClearDrop` é público e não tinha `LICENSE`. Sem ela, o padrão legal é «todos os direitos reservados», e ninguém pode reusar o código.
+
+### Decisão
+`LICENSE` com o texto MIT, em nome de «SiluJones». O README ganha a seção «Licença».
+
+### Consequências
+- Qualquer um pode usar, copiar e modificar, mantendo o aviso de copyright. O projeto não dá garantia.

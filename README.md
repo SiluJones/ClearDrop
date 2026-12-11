@@ -42,3 +42,6 @@ O Chrome se recusa a carregar uma extensão cuja pasta tenha arquivos começando
 ## Desenvolvimento
 - `npm install` uma vez; `npm test` roda os testes em jsdom sobre o HTML medido do site (`tests/fixtures/`).
 - Contexto, decisões e estado: `meta/` (comece por `meta/CONTEXT.md`).
+
+## Licença
+MIT — ver [`LICENSE`](LICENSE).

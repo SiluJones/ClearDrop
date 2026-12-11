@@ -3,6 +3,7 @@
     "allow": [
       "Read", "Write", "Edit", "Grep", "Glob",
       "Bash(git status:*)", "Bash(git diff:*)", "Bash(git add:*)", "Bash(git commit:*)", "Bash(git push:*)",
+      "Bash(git log:*)", "Bash(git pull:*)", "Bash(git show:*)", "Bash(git ls-files:*)", "Bash(git cat-file:*)", "Bash(date:*)", "Bash(sha1sum:*)", "Bash(wc:*)", "Bash(grep:*)", "Bash(head:*)",
       "Bash(npm install:*)", "Bash(npm test:*)", "Bash(node --check:*)"
     ],
     "deny": ["Bash(rm -rf:*)"],

@@ -14,3 +14,5 @@ Thumbs.db
 *.pem
 # Dependencias de desenvolvimento (jsdom, so para os testes).
 node_modules/
+# O Claude Code cria e enche de caminhos desta maquina; e do usuario, nao do projeto.
+.claude/settings.local.json

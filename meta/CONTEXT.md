@@ -16,6 +16,12 @@ ClearDrop é uma ferramenta de navegador que **exclui de uma vez todos — e ape
 - **Testes:** `npm test` — jsdom sobre o outerHTML real do modal, com um "site" simulado (DEC-005); depois, roteiro manual num Projeto descartável da conta Free.
 - **Deploy:** nenhum — arquivo único / pasta da extensão distribuídos pelo dono.
 
+## Build e validação (a rede deste projeto)
+- **Rede automática:** `npm test` (precisa de `npm install` uma vez). Roda o jsdom sobre os outerHTML medidos em `tests/fixtures/` e termina em `TODOS OK`, com saída 0. A contagem de verificações cresce com a versão e não se fixa aqui: a WO de cada mudança diz a esperada. Caso novo prova que cai sem a mudança, por mutação (DEC-007).
+- **Linha de base:** não há snapshot. As fixtures são a medição do site (`tests/fixtures/*.html`), e toda fixture sai de uma medição, nunca de memória (FIX-001).
+- **Na tela, pelo dono:** o roteiro num Projeto descartável da conta Free, com o ↻ da extensão em `chrome://extensions`, ícone → janela → Remover → «Pronto». O roteiro vai na WO de cada versão.
+- **O que o ambiente do chat não roda:** o Chrome real e o claude.ai. O chat testa o núcleo no jsdom, numa cópia, e o comportamento do site entra só por medição (os guias da pasta-pai). Na VM do chat, o `npm test` leva cerca de 90 s.
+
 ## Estrutura do Projeto
 ```
 ClearDrop/                      # pasta-pai, FORA do Git: notas, medições, capturas
