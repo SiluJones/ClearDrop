@@ -29,9 +29,6 @@ Ao rodar, se o modal tiver «Selecionar» (layout novo) ou não for o modal «Ar
 ### 2026-10-17 — Modo ensaio
 Primeiro comando só lista e conta (nome do Projeto, N arquivos, nomes) sem excluir. Serve de teste diário de que os seletores ainda batem com o layout.
 
-### 2026-10-17 — Autodiagnóstico de layout
-Ao abrir, conferir cada entrada de `SELECTORS` e relatar qual falhou («achei o modal, não achei o menu do arquivo 1») antes de qualquer exclusão. Atende o requisito 5 (falhar alto).
-
 ### 2026-10-17 — Excluir uma seleção
 Caixas de seleção na lista da própria ferramenta para excluir só parte dos arquivos (ex.: só os `__template-update`). Fora do escopo da v0.1.
 
@@ -52,6 +49,7 @@ Baixar um `.txt` com os nomes, tamanhos e datas excluídos — recibo do que sai
 ---
 
 ## ✅ Concluídas
+- **Autodiagnóstico de layout** (17/10) — feito na 0.5.0 como «Conferir» (DEC-010): lista, layout, rodapé e menu ⋮ do 1º arquivo. A confirmação do site fica de fora porque só aparece ao remover; para ela, vale o diagnóstico na parada.
 - **Ícone próprio da extensão** (pedido em 06/11) — feito na 0.4.0 em 11/12: a gota coral com «×», escolhida entre três propostas (as outras eram a gota cortada num selo e a lista riscada). Conferido na barra pelo print de 11/12. A forma de gota pode servir de família para o ícone do outro projeto do dono.
 
 ---

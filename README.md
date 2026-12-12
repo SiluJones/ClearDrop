@@ -19,6 +19,10 @@ Para atualizar depois de um `git pull`: em `chrome://extensions`, clique no ↻ 
 3. Confira na janela o nome do Projeto, a contagem e a lista → **Remover** (ou **Cancelar** / Esc).
 4. Acompanhe o progresso; **Parar** interrompe depois do arquivo da vez. Clicar no ícone de novo continua dos que restaram.
 
+**Conferir** (na mesma janela) testa, sem remover nada, se o ClearDrop ainda reconhece a página: a lista, o rodapé e o menu ⋮ do primeiro arquivo, que ele abre e fecha. Não vê a confirmação do site, que só aparece ao remover.
+
+**Se o ClearDrop parar**, a janela diz por quê e oferece **Baixar diagnóstico**: um `.md` com a mensagem e o pedaço da página que ele estranhou. É o que mostra o que o site mudou. O arquivo traz o nome do Projeto e nomes de arquivos; fica só no seu computador até você mandá-lo para alguém.
+
 **Não há como desfazer.** O site pede confirmação a cada arquivo, e o ClearDrop a dá por você, mas só para os arquivos da lista que você aprovou e só quando a confirmação nomeia o arquivo da vez. Qualquer outro aviso do site faz o ClearDrop parar sem clicar. A barreira é a janela do ClearDrop: confira a lista antes de clicar em **Remover**.
 
 ![Janela de confirmação: nome do Projeto, contagem, lista dos arquivos, Cancelar e Remover](docs/img/confirmacao.png)

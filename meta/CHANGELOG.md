@@ -2,6 +2,14 @@
 
 > Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/) + [SemVer](https://semver.org/lang/pt-BR/). Entradas novas no topo.
 
+## [0.5.0] — 2026-12-12
+> A validar no site (roteiro no fecho do turno de 12/12).
+
+### Adicionado
+- Diagnóstico na parada (F3, DEC-010): cada parada guarda uma foto do nó que a explica (menu, diálogo, modal ou linha), sem `class`, `style` nem o desenho dos SVG, tirada na hora. A janela oferece **Baixar diagnóstico** (`.md`), e o Console tem `ClearDrop.diagnostic()`. Parada a pedido não gera diagnóstico.
+- **Conferir** na janela (`ClearDrop.check()`): confere a lista, o layout, o rodapé e o menu ⋮ do primeiro arquivo, que é aberto e fechado com Escape. Não remove nada.
+- Testes 21–24: 55 verificações. Seis mutações derrubadas, uma por garantia nova.
+
 ## [0.4.0] — 2026-12-11
 > Conferida na barra do Chrome em 11/12 (print): a gota coral aparece no lugar do «C» genérico.
 

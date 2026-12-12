@@ -1,5 +1,5 @@
 /**
- * ClearDrop 0.4.0 — esvazia os arquivos de conhecimento do Projeto aberto no claude.ai.
+ * ClearDrop 0.5.0 — esvazia os arquivos de conhecimento do Projeto aberto no claude.ai.
  *
  * Alvo: o layout «limbo» (lista «Arquivos» SEM o botão «Selecionar»). No layout com
  * «Selecionar», a exclusão em lote é nativa e o ClearDrop se recusa a rodar (DEC-004).
@@ -10,6 +10,8 @@
  *       ClearDrop.scan()  — ensaio: abre a lista, confere e lista; NÃO remove nada.
  *       ClearDrop.run()   — remove todos, um a um, depois de você digitar o nome do Projeto.
  *       ClearDrop.stop()  — para depois do arquivo da vez.
+ *       ClearDrop.check() — conferir: abre a lista e o menu ⋮ do 1º arquivo e fecha; NÃO remove.
+ *       ClearDrop.diagnostic() — baixa o diagnóstico da última parada (.md com o HTML do que estranhou).
  * A lista de arquivos não precisa estar aberta: o ClearDrop a abre (e reabre, se fechar).
  * Rodar run() de novo depois de uma parada continua dos que restaram.
  *
@@ -18,10 +20,14 @@
  * 2026-12-01): o ClearDrop a confirma SÓ quando o título nomeia exatamente o arquivo da vez e o
  * botão é o esperado; qualquer outro diálogo para tudo, sem clique (DEC-007). Nada sai do
  * navegador: o código só clica na página.
+ * Quando para, o ClearDrop guarda o pedaço da página que estranhou (sem class e style) e oferece
+ * o diagnóstico para baixar: é a medição da mudança do site, no instante certo (F3, DEC-010).
  * Seletores e rótulos: meta/CONTEXT.md, seção crítica; regras em meta/DECISIONS.md (DEC-003).
  */
 (() => {
   'use strict';
+
+  const VERSION = '0.5.0';
 
   // Âncoras de busca — um lugar só, nomes que dizem o que procuram (DEC-003).
   const SELECTORS = {
@@ -61,9 +67,41 @@
     paceMaxMs: 1400,
   };
 
-  /** Parada prevista: mensagem para o dono, sem pilha. */
-  class StopError extends Error {}
-  const fail = (message) => { throw new StopError(message); };
+  // Diagnóstico: teto de caracteres por trecho de HTML (o modal com 100+ arquivos passa de 100 KB).
+  const DIAG = { maxChars: 150000 };
+  const FENCE = '`'.repeat(3);
+
+  /**
+   * Cópia de um nó para o diagnóstico, no formato das fixtures: sem class, sem style e sem o
+   * desenho dos SVG. Tirada NA HORA da parada, porque menus e diálogos somem logo depois.
+   */
+  function snapshot(node) {
+    const copy = node.cloneNode(true);
+    for (const element of [copy, ...copy.querySelectorAll('*')]) {
+      element.removeAttribute('class');
+      element.removeAttribute('style');
+      if (element.tagName.toLowerCase() === 'svg') element.innerHTML = '';
+    }
+    let html = copy.outerHTML;
+    if (html.length > DIAG.maxChars) html = `${html.slice(0, DIAG.maxChars)}\n<!-- cortado: ${html.length} caracteres no total -->`;
+    const role = node.getAttribute('role');
+    const label = node.getAttribute('aria-label');
+    return { what: `${node.tagName.toLowerCase()}${role ? ` role=${role}` : ''}${label ? ` «${label}»` : ''}`, html };
+  }
+
+  /** Parada prevista: mensagem para o dono, sem pilha, e os trechos da página que a explicam. */
+  class StopError extends Error {
+    constructor(message, evidence) {
+      super(message);
+      this.evidence = evidence;
+    }
+  }
+  /** Para com mensagem; `evidence` = nós (fotografados agora) ou fotos já tiradas. */
+  const fail = (message, evidence = []) => {
+    const shots = [].concat(evidence).filter(Boolean).map((item) => (item.html ? item : snapshot(item)));
+    throw new StopError(message, shots);
+  };
+  let lastDiagnostic = null;
 
   let stopRequested = false;
   let running = false;
@@ -134,7 +172,7 @@
     if (!opener) fail('Não achei o botão que abre a lista de arquivos nesta página.');
     opener.click();
     const modal = await waitFor(findModal, TIMING.openMs);
-    if (!modal) fail(`Cliquei em «${visibleLabel(opener) || opener.getAttribute('aria-label') || 'abrir'}», mas a lista não abriu em ${TIMING.openMs} ms.`);
+    if (!modal) fail(`Cliquei em «${visibleLabel(opener) || opener.getAttribute('aria-label') || 'abrir'}», mas a lista não abriu em ${TIMING.openMs} ms.`, opener);
     return modal;
   }
 
@@ -160,9 +198,14 @@
    * Nome do arquivo de uma linha: sobe do botão ⋮ até o primeiro ancestral que tem um <time>
    * (a linha) e lê o aria-label do botão que cobre a linha — o que não abre menu.
    */
-  function rowName(trigger) {
+  function rowElement(trigger) {
     let row = trigger.parentElement;
     while (row && !row.querySelector('time')) row = row.parentElement;
+    return row;
+  }
+
+  function rowName(trigger) {
+    const row = rowElement(trigger);
     if (!row) return null;
     const cover = [...row.querySelectorAll('button')]
       .find((button) => !button.hasAttribute('aria-haspopup') && button.getAttribute('aria-label'));
@@ -210,17 +253,17 @@
     if (!/^\/project\//.test(location.pathname)) fail('Esta aba não é a página de um Projeto (claude.ai/project/...).');
     const modal = await openList();
     if (hasNativeBulk(modal)) {
-      fail('Este Projeto já tem «Selecionar» (exclusão em lote nativa). Use: Selecionar → Selecionar tudo → Excluir.');
+      fail('Este Projeto já tem «Selecionar» (exclusão em lote nativa). Use: Selecionar → Selecionar tudo → Excluir.', modal);
     }
     const project = projectName();
     if (!project) fail('Não li o nome do Projeto no título da aba.');
     const rows = listRows(modal);
     const unnamed = rows.filter((row) => !row.name).length;
-    if (unnamed) fail(`${unnamed} linha(s) sem nome legível: o layout mudou.`);
+    if (unnamed) fail(`${unnamed} linha(s) sem nome legível: o layout mudou.`, modal);
     const footer = footerCount(modal);
     if (footer === null && rows.length === 0) return { modal, rows, footer: 0, project, empty: true };
-    if (footer === null) fail('Não li a contagem do rodapé («N arquivos»).');
-    if (footer !== rows.length) fail(`O rodapé diz ${footer} e a lista tem ${rows.length} linhas.`);
+    if (footer === null) fail('Não li a contagem do rodapé («N arquivos»).', modal);
+    if (footer !== rows.length) fail(`O rodapé diz ${footer} e a lista tem ${rows.length} linhas.`, modal);
     return { modal, rows, footer, project, empty: footer === 0 };
   }
 
@@ -252,7 +295,52 @@
     } else {
       message += '\nNada foi removido.';
     }
-    return { status: 'error', message, removed: progress ? progress.removed : 0, total: progress ? progress.total : 0 };
+    lastDiagnostic = diagnosticText(message, known ? error.evidence : [], known ? null : error);
+    if (lastDiagnostic) console.log('ClearDrop: ClearDrop.diagnostic() baixa o diagnóstico desta parada.');
+    return {
+      status: 'error', message, diagnostic: lastDiagnostic,
+      removed: progress ? progress.removed : 0, total: progress ? progress.total : 0,
+    };
+  }
+
+  /**
+   * Texto do diagnóstico (.md): a mensagem e os trechos da página que a explicam. Parada a pedido
+   * não tem diagnóstico. O arquivo traz nomes do Projeto e de arquivos, e diz isso no topo.
+   */
+  function diagnosticText(message, evidence, unexpectedError) {
+    if (/Parado a pedido/.test(message)) return null;
+    const lines = [
+      '# ClearDrop — diagnóstico da parada',
+      '',
+      `> Gerado pelo ClearDrop ${VERSION} em ${new Date().toISOString()}. Traz o nome do Projeto e nomes de arquivos`,
+      '> dele. Foi gerado e baixado no seu computador: nada foi enviado. Mande este arquivo para quem vai',
+      '> corrigir o ClearDrop.',
+      '',
+      `- Página: ${location.pathname}`,
+      `- Navegador: ${navigator.userAgent}`,
+      '',
+      '## Mensagem',
+      '',
+      message,
+      '',
+    ];
+    if (unexpectedError) lines.push('## Erro inesperado', '', FENCE, String(unexpectedError.stack || unexpectedError), FENCE, '');
+    lines.push('## Trechos da página (sem class, style nem desenho de SVG)', '');
+    if (!evidence.length) lines.push('Nenhum trecho guardado nesta parada.', '');
+    evidence.forEach((shot, index) => lines.push(`### ${index + 1}. ${shot.what}`, '', `${FENCE}html`, shot.html, FENCE, ''));
+    return lines.join('\n');
+  }
+
+  /** Baixa um diagnóstico (padrão: o da última parada). Devolve o nome do arquivo, ou null. */
+  function diagnostic(text = lastDiagnostic) {
+    if (!text) return null;
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([text], { type: 'text/markdown' }));
+    link.download = `cleardrop-diagnostico-${stamp}.md`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+    return link.download;
   }
 
   /** Ensaio: abre a lista, confere e lista, sem remover. Devolve os nomes, ou null se parou. */
@@ -282,7 +370,7 @@
    * data-testid nem aria-label — medido em 2026-12-01). Qualquer falta: para sem clicar.
    */
   function siteConfirmation(dialogs, name) {
-    const unexpected = (why) => fail(`Apareceu um diálogo inesperado ao remover «${name}» (${why}). Resolva-o à mão.`);
+    const unexpected = (why) => fail(`Apareceu um diálogo inesperado ao remover «${name}» (${why}). Resolva-o à mão.`, dialogs);
     if (dialogs.length !== 1) unexpected(`${dialogs.length} diálogos novos`);
     const [dialog] = dialogs;
     if (!dialog.matches(SELECTORS.siteConfirm)) unexpected(`não é a confirmação do site: «${visibleLabel(dialog).slice(0, 120)}»`);
@@ -299,20 +387,21 @@
   /** Remove um arquivo pelo nome; confere menu, confirmação do site, sumiço, assentamento e rodapé. */
   async function removeOne(name) {
     const modal = await openList();
-    if (hasNativeBulk(modal)) fail('O layout mudou para o com «Selecionar».');
+    if (hasNativeBulk(modal)) fail('O layout mudou para o com «Selecionar».', modal);
     const before = footerCount(modal);
-    if (before === null) fail('Não li a contagem do rodapé.');
+    if (before === null) fail('Não li a contagem do rodapé.', modal);
     const row = listRows(modal).find((candidate) => candidate.name === name);
-    if (!row) fail(`«${name}» não está mais na lista.`);
+    if (!row) fail(`«${name}» não está mais na lista.`, modal);
 
     row.trigger.click();
     const menu = await waitFor(() => document.querySelector(SELECTORS.openMenu), TIMING.menuMs);
-    if (!menu) fail(`O menu de «${name}» não abriu em ${TIMING.menuMs} ms.`);
+    if (!menu) fail(`O menu de «${name}» não abriu em ${TIMING.menuMs} ms.`, rowElement(row.trigger));
     const items = [...menu.querySelectorAll(SELECTORS.menuItem)];
     const labels = items.map(visibleLabel);
     if (items.length !== 1 || !LABELS.removeItem.includes(labels[0])) {
+      const shot = snapshot(menu); // antes de fechar: o menu some com o Escape
       closeMenu(menu);
-      fail(`O menu de «${name}» não é o esperado: ${labels.map((l) => `«${l}»`).join(', ') || 'sem itens'}.`);
+      fail(`O menu de «${name}» não é o esperado: ${labels.map((l) => `«${l}»`).join(', ') || 'sem itens'}.`, shot);
     }
 
     // Depois do item, uma de duas: a linha some (site até 05/11) ou abre um diálogo novo
@@ -328,7 +417,7 @@
       if (newDialogs().length) return 'dialog';
       return rowGone() ? 'gone' : null;
     }, TIMING.removeMs);
-    if (!outcome) fail(`«${name}» não sumiu da lista em ${TIMING.removeMs} ms.`);
+    if (!outcome) fail(`«${name}» não sumiu da lista em ${TIMING.removeMs} ms.`, findModal());
     if (outcome === 'dialog') {
       const confirm = siteConfirmation(newDialogs(), name);
       confirm.button.click();
@@ -338,17 +427,17 @@
         if (others.length) return 'dialog';
         return !confirm.dialog.isConnected && rowGone() ? 'gone' : null;
       }, TIMING.removeMs);
-      if (confirmed === 'dialog') fail(`Apareceu outro diálogo depois de confirmar «${name}» no site. Resolva-o à mão.`);
-      if (!confirmed && confirm.dialog.isConnected) fail(`A confirmação do site para «${name}» não fechou em ${TIMING.removeMs} ms.`);
-      if (!confirmed) fail(`«${name}» não sumiu da lista em ${TIMING.removeMs} ms depois de confirmar no site.`);
+      if (confirmed === 'dialog') fail(`Apareceu outro diálogo depois de confirmar «${name}» no site. Resolva-o à mão.`, newDialogs().filter((dialog) => dialog !== confirm.dialog));
+      if (!confirmed && confirm.dialog.isConnected) fail(`A confirmação do site para «${name}» não fechou em ${TIMING.removeMs} ms.`, confirm.dialog);
+      if (!confirmed) fail(`«${name}» não sumiu da lista em ${TIMING.removeMs} ms depois de confirmar no site.`, findModal());
     }
 
     // A lista recarrega depois de remover (spinner «Carregando...»): só confere depois de assentar.
     const settled = await settle();
-    if (!settled) fail(`A lista não terminou de recarregar em ${TIMING.settleMaxMs} ms depois de «${name}».`);
-    if (listRows(settled).some((candidate) => candidate.name === name)) fail(`«${name}» voltou à lista depois de recarregar.`);
+    if (!settled) fail(`A lista não terminou de recarregar em ${TIMING.settleMaxMs} ms depois de «${name}».`, findModal());
+    if (listRows(settled).some((candidate) => candidate.name === name)) fail(`«${name}» voltou à lista depois de recarregar.`, settled);
     const after = footerCount(settled);
-    if (after !== before - 1) fail(`O rodapé foi de ${before} para ${after} ao remover «${name}» (esperado ${before - 1}).`);
+    if (after !== before - 1) fail(`O rodapé foi de ${before} para ${after} ao remover «${name}» (esperado ${before - 1}).`, settled);
   }
 
   /**
@@ -417,6 +506,53 @@
     console.log('ClearDrop: vai parar depois do arquivo da vez.');
   }
 
-  window.ClearDrop = { version: '0.4.0', scan, run, stop, SELECTORS, LABELS, TIMING };
-  console.log('ClearDrop 0.4.0 carregado. ClearDrop.scan() = ensaio · ClearDrop.run() = remover tudo · ClearDrop.stop() = parar.');
+  /**
+   * Conferir: as âncoras que dá para ver SEM remover — a lista, o layout, o rodapé e o menu ⋮ do
+   * primeiro arquivo, que é aberto e fechado com Escape sem escolher nada. NÃO vê a confirmação
+   * do site, que só aparece depois de «Remover do projeto» (F3).
+   * Devolve { ok, steps: [{ name, ok }], message, diagnostic }.
+   */
+  async function check() {
+    if (running) return { ok: false, steps: [], message: 'O ClearDrop já está rodando nesta aba.', diagnostic: null };
+    running = true;
+    const steps = [];
+    const pass = (name) => steps.push({ name, ok: true });
+    try {
+      const state = await preflight();
+      pass('Lista de arquivos aberta, no layout sem «Selecionar»');
+      pass(`Rodapé e lista batem: ${state.footer} arquivo(s)`);
+      if (state.empty) {
+        pass('Projeto sem arquivos: o menu ⋮ não foi conferido');
+      } else {
+        const row = state.rows[0];
+        row.trigger.click();
+        const menu = await waitFor(() => document.querySelector(SELECTORS.openMenu), TIMING.menuMs);
+        if (!menu) fail(`O menu ⋮ de «${row.name}» não abriu em ${TIMING.menuMs} ms.`, rowElement(row.trigger));
+        const items = [...menu.querySelectorAll(SELECTORS.menuItem)];
+        const labels = items.map(visibleLabel);
+        const shot = snapshot(menu);
+        closeMenu(menu);
+        if (items.length !== 1 || !LABELS.removeItem.includes(labels[0])) {
+          fail(`O menu ⋮ não é o esperado: ${labels.map((l) => `«${l}»`).join(', ') || 'sem itens'}.`, shot);
+        }
+        pass(`Menu ⋮ com «${labels[0]}»`);
+        const closed = await waitFor(() => !document.querySelector(SELECTORS.openMenu), TIMING.menuMs);
+        if (!closed) fail('O menu ⋮ não fechou com Escape. Feche-o à mão.', shot);
+        pass('Menu fechado sem escolher nada');
+      }
+      return { ok: true, steps, message: 'Conferido: nada foi removido.', diagnostic: null };
+    } catch (error) {
+      const result = stopResult(error);
+      steps.push({ name: result.message.replace(/^ClearDrop parou: /, '').split('\n')[0], ok: false });
+      return { ok: false, steps, message: result.message, diagnostic: result.diagnostic };
+    } finally {
+      running = false;
+    }
+  }
+
+  window.ClearDrop = {
+    version: VERSION, scan, run, stop, check, diagnostic, snapshot,
+    lastDiagnostic: () => lastDiagnostic, SELECTORS, LABELS, TIMING, DIAG,
+  };
+  console.log('ClearDrop 0.5.0 carregado. ClearDrop.scan() = ensaio · ClearDrop.run() = remover tudo · ClearDrop.stop() = parar · ClearDrop.check() = conferir.');
 })();

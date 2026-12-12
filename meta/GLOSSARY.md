@@ -27,6 +27,8 @@
 - **Janela do ClearDrop** — a confirmação/progresso/resultado desenhada pela extensão sobre a página, em Shadow DOM (`<cleardrop-ui>`).
 - **«Mostrar arquivos»** — o botão da página do Projeto que abre a lista (`data-quiet-row="context"`); o ClearDrop o usa para abrir e reabrir a lista.
 - **Clique fora** — clique fora da lista do site, que pode fechá-la; a janela segura o pointerdown e o núcleo reabre a lista.
+- **Diagnóstico** — o `.md` que a parada oferece para baixar: a mensagem e a foto (sem class/style) do nó que o ClearDrop estranhou. Substitui os guias de medição sob medida (DEC-010).
+- **Conferir** — o ensaio da janela (`ClearDrop.check()`): lista, layout, rodapé e menu ⋮ do 1º arquivo, aberto e fechado sem escolher nada. Não vê a confirmação do site.
 
 ## Comandos / artefatos
 - **FlatDrop** — ferramenta-irmã: achata o repositório e sobe ao Projeto.

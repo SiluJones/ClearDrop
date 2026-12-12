@@ -209,3 +209,26 @@ O repositório `SiluJones/ClearDrop` é público e não tinha `LICENSE`. Sem ela
 
 ### Consequências
 - Qualquer um pode usar, copiar e modificar, mantendo o aviso de copyright. O projeto não dá garantia.
+
+---
+
+## DEC-010 — F3: diagnóstico na parada e «Conferir»; forma D segue adiada
+**Data:** 2026-12-12 · **Status:** aceita (decidida pelo dono: «sim para A + B numa 0.5.0, forma D adiada», 12/12)
+
+### Contexto
+O ClearDrop já falha alto: nas quatro mudanças do site desde 17/10, ele parou sem remover às cegas. O que doía era o ciclo até a correção (34 dias na quebra de 06/11). Cada mudança pedia um guia de medição sob medida, e já foram quatro. Análise: `meta/analises/261211-ANALISE-f3-robustez.md`.
+
+### Decisão
+1. **Diagnóstico na parada:** cada `fail` relevante leva o nó que explica a parada (menu, diálogo novo, modal ou linha). O nó é fotografado na hora, porque some logo depois, e sai sem `class`, `style` nem desenho de SVG, como as fixtures, com teto de 150 mil caracteres por trecho. A janela oferece «Baixar diagnóstico» (`cleardrop-diagnostico-AAMMDD-HHMM.md`), e o Console oferece `ClearDrop.diagnostic()`. O arquivo diz no topo que traz nomes do Projeto e que nada foi enviado. Parada a pedido não gera diagnóstico.
+2. **«Conferir»** (`ClearDrop.check()`): o mesmo preflight do ensaio, mais o menu ⋮ do 1º arquivo, aberto e fechado com Escape. Não remove nada e diz que não vê a confirmação do site.
+3. **Forma D:** segue adiada, com o gatilho novo no IDEAS.
+
+### Alternativas consideradas
+- **Tolerar variantes do site de antemão:** afrouxa a guarda que impediu o clique às cegas (teste 7f).
+- **Forma D agora:** troca uma quebra visível por uma silenciosa e depende dos termos de uso (F4, adiada).
+- **Só o «Conferir»:** não vê a confirmação, justamente o que quebrou em 06/11.
+
+### Consequências
+- A próxima quebra chega com a medição pronta: o dono baixa o `.md` e o põe na pasta-pai, sem guia novo.
+- O diagnóstico carrega dados do Projeto do dono; só sai por clique dele.
+- Testes 21–24 (55 verificações). As mutações derrubadas: foto com `class`; menu sem foto; diálogo sem foto; «Conferir» sem fechar o menu; janela sem o botão; «Conferir» sem conferir o rótulo.

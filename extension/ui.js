@@ -2,7 +2,8 @@
  * ClearDrop — janela da extensão (content script, roda depois de cleardrop.js). DEC-006.
  *
  * Fluxo: clique no ícone → background.js manda «cleardrop:start» → abrir a lista → janela
- * com nome, contagem e lista → Cancelar / Remover → progresso com «Parar» → resultado.
+ * com nome, contagem e lista → Cancelar / Conferir / Remover → progresso com «Parar» → resultado.
+ * Na parada, «Baixar diagnóstico» entrega o .md com o HTML do que o núcleo estranhou (F3).
  *
  * A janela mora num Shadow DOM preso ao <html> (fora do <body>): o CSS do site não a
  * alcança, e o diálogo do site, ao marcar o resto da página como inerte, não a pega.
@@ -28,6 +29,9 @@
     .bar { height: 6px; border-radius: 3px; background: #ebe9e1; overflow: hidden; }
     .bar > div { height: 100%; width: 0; background: #c96442; transition: width .2s; }
     .actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .actions .left { margin-right: auto; }
+    li.ok::marker { content: '✓  '; color: #15803d; }
+    li.fail::marker { content: '✗  '; color: #b91c1c; }
     button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid #d6d3c9;
       background: #fff; color: #1f1e1d; cursor: pointer; }
     button:focus-visible { outline: 2px solid #c96442; outline-offset: 2px; }
@@ -88,7 +92,7 @@
     card.append(el('h2', 'ClearDrop'), el('p', text));
   }
 
-  /** Confirmação por clique: nome, contagem e lista; Cancelar é o padrão. */
+  /** Confirmação por clique: nome, contagem e lista; Cancelar é o padrão. Resolve true, false ou 'check'. */
   function confirmWindow(state) {
     return new Promise((resolve) => {
       const card = mount();
@@ -96,11 +100,12 @@
       for (const row of state.rows) list.append(el('li', row.name));
       const cancel = button('Cancelar', () => { cleanup(); resolve(false); });
       const remove = button(`Remover ${state.footer}`, () => { cleanup(); resolve(true); }, 'danger');
+      const conferir = button('Conferir', () => { cleanup(); resolve('check'); }, 'left');
       const onKey = (event) => { if (event.key === 'Escape') { cleanup(); resolve(false); } };
       function cleanup() { document.removeEventListener('keydown', onKey, true); }
       document.addEventListener('keydown', onKey, true);
       const actions = el('div', undefined, 'actions');
-      actions.append(cancel, remove);
+      actions.append(conferir, cancel, remove);
       card.append(
         el('h2', `Remover ${state.footer} arquivo(s) do Projeto «${state.project}»?`),
         list,
@@ -141,8 +146,33 @@
       el('p', result.message, result.status === 'error' ? 'error' : undefined),
     );
     const actions = el('div', undefined, 'actions');
+    if (result.diagnostic) actions.append(downloadButton(result.diagnostic));
     const close = button('Fechar', unmount);
     actions.append(close);
+    card.append(actions);
+    close.focus();
+  }
+
+  /** Botão que baixa o diagnóstico de uma parada (o .md fica só no computador do dono). */
+  function downloadButton(text) {
+    return button('Baixar diagnóstico', () => window.ClearDrop.diagnostic(text), 'left');
+  }
+
+  /** Resultado do «Conferir»: cada passo com ✓/✗; nada foi removido. */
+  function showCheck(result) {
+    const card = mount();
+    const list = el('ul');
+    for (const step of result.steps) list.append(el('li', step.name, step.ok ? 'ok' : 'fail'));
+    card.append(
+      el('h2', result.ok ? 'Conferência: tudo no lugar' : 'Conferência: algo mudou no site'),
+      list,
+      el('p', 'Nada foi removido. A conferência não vê a confirmação do site, que só aparece ao remover.', 'warn'),
+    );
+    const actions = el('div', undefined, 'actions');
+    if (result.diagnostic) actions.append(downloadButton(result.diagnostic));
+    const close = button('Fechar', unmount);
+    actions.append(close);
+    if (result.ok) actions.append(button('Voltar à lista', () => start()));
     card.append(actions);
     close.focus();
   }
@@ -156,15 +186,24 @@
     try {
       showBusy('Abrindo a lista de arquivos…');
       let update = () => {};
+      let wantCheck = false;
       await window.ClearDrop.run({
         confirm: async (state) => {
-          const ok = await confirmWindow(state);
-          if (ok) update = showProgress(state.footer);
-          return ok;
+          const answer = await confirmWindow(state);
+          if (answer === 'check') { wantCheck = true; return false; }
+          if (answer) update = showProgress(state.footer);
+          return answer;
         },
         onProgress: (step) => update(step),
-        notify: (result) => (result.status === 'cancelled' ? unmount() : showResult(result)),
+        notify: (result) => {
+          if (result.status !== 'cancelled') showResult(result);
+          else if (!wantCheck) unmount();
+        },
       });
+      if (wantCheck) {
+        showBusy('Conferindo a lista e o menu ⋮…');
+        showCheck(await window.ClearDrop.check());
+      }
     } finally {
       active = false;
     }

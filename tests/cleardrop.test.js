@@ -32,8 +32,14 @@ function page({ menuLabel = 'Remover do projeto', siteConfirm = 'measured', nati
     { url: 'https://claude.ai/project/abc', runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window, d = w.document;
   Object.defineProperty(w.HTMLElement.prototype, 'innerText', { get() { return this.textContent; } });
-  const log = { alerts: [], errors: [], opens: 0, confirms: 0 };
+  const log = { alerts: [], errors: [], opens: 0, confirms: 0, downloads: [], blobs: [] };
   w.alert = (m) => log.alerts.push(m);
+  // Download do diagnóstico: o jsdom não tem createObjectURL nem navega; o teste guarda nome e texto.
+  const RealBlob = w.Blob;
+  w.Blob = function (parts, options) { log.blobs.push(parts.join('')); return new RealBlob(parts, options); };
+  w.URL.createObjectURL = () => 'blob:cleardrop-teste';
+  w.URL.revokeObjectURL = () => {};
+  w.HTMLAnchorElement.prototype.click = function () { log.downloads.push({ name: this.download, text: log.blobs[log.blobs.length - 1] }); };
   w.prompt = () => promptAnswer;
   w.console = { log() {}, table() {}, error: (m) => log.errors.push(String(m)) };
   // Aba oculta (janela minimizada): o teste liga e desliga; o navegador real faz isso sozinho.
@@ -97,6 +103,8 @@ function page({ menuLabel = 'Remover do projeto', siteConfirm = 'measured', nati
       if (siteConfirm === 'second') foreignDialog();
     }
   });
+  // Escape fecha o menu aberto, como no site (medido em 2026-10-17).
+  d.addEventListener('keydown', (ev) => { const m = ev.target.closest && ev.target.closest('[role="menu"]'); if (ev.key === 'Escape' && m) m.remove(); });
   // «Clique fora» fecha a lista, ouvindo na captura do document, como diálogos costumam fazer.
   if (closeOnOutside) {
     d.addEventListener('pointerdown', (ev) => { if (portal.isConnected && !portal.contains(ev.target)) closeList(); }, true);
@@ -272,6 +280,69 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'OK  ' : 'FALHA'} 
     const li = root && [...root.querySelectorAll('li')].find((x) => x.textContent.startsWith('<img'));
     check('19 nome com HTML aparece como texto', !!li && !root.querySelector('img'));
     press(p.w, buttonByText(root, /^Cancelar$/)); await started; }
+
+  // ---------- Diagnóstico na parada (F3, 0.5.0) ----------
+  const quiet = { confirm: async () => true, notify: () => {} };
+  // 21. Menu inesperado: o diagnóstico traz o menu MEDIDO, fotografado antes de fechar, sem class.
+  { const p = page({ menuLabel: 'Excluir' }); const res = await p.w.ClearDrop.run(quiet); const t = res.diagnostic || '';
+    check('21 diagnostico traz o menu que parou', /role="menu"/.test(t) && /Excluir/.test(t) && /não é o esperado/.test(t) && /nada foi enviado/.test(t) && p.rows() === 35, t.split('\n')[0]); }
+  // 21b. Diálogo estranho: o diagnóstico traz o diálogo.
+  { const p = page({ siteConfirm: 'foreign' }); const res = await p.w.ClearDrop.run(quiet);
+    check('21b diagnostico traz o dialogo estranho', /role="alertdialog"/.test(res.diagnostic || '') && /Tem certeza\?/.test(res.diagnostic || '')); }
+  // 21c. Confirmação de outro arquivo: o diagnóstico traz o título que não bateu.
+  { const p = page({ siteConfirm: 'otherFile' }); const res = await p.w.ClearDrop.run(quiet);
+    check('21c diagnostico traz a confirmacao de outro arquivo', /<h2[^>]*>Remover outro-arquivo\.md\?<\/h2>/.test(res.diagnostic || '') && p.log.confirms === 0); }
+  // 21d. Rodapé divergente no ensaio: o diagnóstico traz o modal, e ClearDrop.diagnostic() o baixa.
+  { const p = page({ dropRow: true }); await p.w.ClearDrop.scan(); const name = p.w.ClearDrop.diagnostic(); const dl = p.log.downloads[0] || {};
+    check('21d ensaio guarda o modal e baixa o diagnostico', /^cleardrop-diagnostico-\d{8}-\d{4}\.md$/.test(name || '') && dl.name === name && /data-testid="project-doc-upload"/.test(dl.text || '') && /rodapé diz 35/.test(dl.text || ''), name); }
+  // 21e. A foto tira class, style e o desenho dos SVG, como as fixtures.
+  { const p = page(); const n = p.d.createElement('div'); n.innerHTML = '<span class="x" style="color:red" aria-label="a">t<svg class="i"><path d="M0 0"></path></svg></span>';
+    const h = p.w.ClearDrop.snapshot(n).html;
+    check('21e foto sem class, style nem desenho de svg', !/class=|style=|<path/.test(h) && /aria-label="a"/.test(h) && /<svg><\/svg>/.test(h), h); }
+  // 21f. Teto de tamanho: trecho enorme é cortado e diz quanto tinha.
+  { const p = page(); p.w.ClearDrop.DIAG.maxChars = 200; const h = p.w.ClearDrop.snapshot(p.modal).html;
+    check('21f trecho grande e cortado com aviso', h.length < 300 && /cortado: \d+ caracteres no total/.test(h), `${h.length} caracteres`); }
+  // 21g. Parada a pedido não gera diagnóstico (não há o que medir).
+  { const p = page(); const running = p.w.ClearDrop.run(quiet); setTimeout(() => p.w.ClearDrop.stop(), 300); const res = await running;
+    check('21g parada a pedido sem diagnostico', /Parado a pedido/.test(res.message) && !res.diagnostic); }
+  // 22. Janela: a parada oferece «Baixar diagnóstico», e o clique baixa o .md.
+  { const p = page({ withUi: true, menuLabel: 'Excluir' }); const started = p.w.ClearDropUI.start();
+    const root = await until(() => { const s = p.shadow(); return s && buttonByText(s, /^Remover 35$/) ? s : null; });
+    press(p.w, buttonByText(root, /^Remover 35$/)); await started;
+    const s = p.shadow(); const dlBtn = s && buttonByText(s, /^Baixar diagnóstico$/);
+    if (dlBtn) press(p.w, dlBtn);
+    const dl = p.log.downloads[0] || {};
+    check('22 janela oferece e baixa o diagnostico', !!dlBtn && /^cleardrop-diagnostico-/.test(dl.name || '') && /Excluir/.test(dl.text || ''), dl.name); }
+
+  // ---------- Conferir (F3, 0.5.0) ----------
+  // 23. Tudo no lugar: passa nos passos, abre e fecha o menu do 1º arquivo, não remove nada.
+  { const p = page({ listOpen: false }); const r = await p.w.ClearDrop.check();
+    check('23 conferir passa e nao remove', r.ok && r.steps.length === 4 && r.steps.every((x) => x.ok) && p.rows() === 35 && !p.d.querySelector('[role="menu"]') && p.log.alerts.length === 0 && p.log.opens === 1, r.steps.map((x) => x.name).join(' | ')); }
+  // 23b. Menu mudou: falha no passo do menu, com diagnóstico, e o menu fica fechado.
+  { const p = page({ menuLabel: 'Excluir' }); const r = await p.w.ClearDrop.check(); const last = r.steps[r.steps.length - 1] || {};
+    check('23b conferir acusa o menu mudado', !r.ok && !last.ok && /não é o esperado: «Excluir»/.test(last.name) && /Excluir/.test(r.diagnostic || '') && !p.d.querySelector('[role="menu"]') && p.rows() === 35, last.name); }
+  // 23c. Layout com «Selecionar»: falha logo, com o modal no diagnóstico.
+  { const p = page({ nativeSelect: true }); const r = await p.w.ClearDrop.check();
+    check('23c conferir recusa o layout nativo', !r.ok && r.steps.length === 1 && /Selecionar/.test(r.steps[0].name) && /aria-pressed/.test(r.diagnostic || '')); }
+  // 23d. Conferir com uma remoção em curso: recusado.
+  { const p = page(); const first = p.w.ClearDrop.run(quiet); const r = await p.w.ClearDrop.check(); await first;
+    check('23d conferir durante a remocao e recusado', !r.ok && /já está rodando/.test(r.message)); }
+  // 24. Janela: «Conferir» mostra os passos com ✓ e «Voltar à lista» volta à confirmação.
+  { const p = page({ withUi: true, closeOnOutside: true }); const started = p.w.ClearDropUI.start();
+    const root = await until(() => { const s = p.shadow(); return s && buttonByText(s, /^Conferir$/) ? s : null; });
+    press(p.w, buttonByText(root, /^Conferir$/)); await started;
+    const s = p.shadow(); const h2 = s && s.querySelector('h2').textContent; const oks = s ? s.querySelectorAll('li.ok').length : 0;
+    check('24a janela conferir mostra os passos', h2 === 'Conferência: tudo no lugar' && oks === 4 && p.rows() === 35, `"${h2}" ok=${oks}`);
+    press(p.w, buttonByText(s, /^Voltar à lista$/));
+    const back = await until(() => { const x = p.shadow(); return x && buttonByText(x, /^Remover 35$/) ? x : null; });
+    check('24b voltar a lista reabre a confirmacao', !!back);
+    if (back) press(p.w, buttonByText(back, /^Cancelar$/)); await sleep(50); }
+  // 24c. Janela: conferência que falha mostra ✗ e oferece o diagnóstico.
+  { const p = page({ withUi: true, menuLabel: 'Excluir' }); const started = p.w.ClearDropUI.start();
+    const root = await until(() => { const s = p.shadow(); return s && buttonByText(s, /^Conferir$/) ? s : null; });
+    press(p.w, buttonByText(root, /^Conferir$/)); await started;
+    const s = p.shadow(); const fails = s ? s.querySelectorAll('li.fail').length : 0;
+    check('24c janela conferir acusa e oferece diagnostico', fails === 1 && !!(s && buttonByText(s, /^Baixar diagnóstico$/)) && !(s && buttonByText(s, /^Voltar à lista$/)) && p.rows() === 35, `falhas=${fails}`); }
 
   // 20. Nenhum arquivo da extensão traz caractere de uso privado LITERAL (invisível): escapes
   //     como \ue000 viraram o próprio caractere duas vezes ao serem gravados. Fixtures podem.

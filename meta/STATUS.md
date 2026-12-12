@@ -5,7 +5,7 @@
 ---
 
 ## Versão Atual
-**0.4.0** — 2026-12-11 (`9348072`) — ícone próprio (gota com «×»), conferido na barra. A confirmação do site (0.3.0, DEC-007) foi validada em 10/12. **F2.2 concluída**; próxima frente em aberto (ROADMAP: F3 robustez, F4 publicação).
+**0.5.0** — 2026-12-12 — diagnóstico na parada e «Conferir» (F3, DEC-010). **Falta o roteiro no site.** A 0.4.0 (`9348072`, ícone) e a 0.3.0 (confirmação do site, DEC-007) estão validadas.
 
 **Método C (DEC-008) — alarme:** erros que chegaram a commit: 0 · WOs seguidas paradas por conteúdo: 0.
 
@@ -14,17 +14,19 @@
   - ícone → janela com a lista e Cancelar/Remover → confirma no site arquivo a arquivo → progresso → «Pronto»;
   - continua com a janela minimizada, só mais devagar (validado na 0.2.1; não refeito na 0.3.0);
   - recusa no layout com «Selecionar».
-- `npm test`: 40 OK na 0.3.0, com 7 mutações derrubadas (medido pelo chat em 01/12).
+- `npm test`: 55 OK na 0.5.0, com 6 mutações derrubadas (medido pelo chat numa cópia em 12/12).
 
 ## 🔧 Em Progresso
-- **F3 — robustez:** análise `meta/analises/261211-ANALISE-f3-robustez.md` em discussão. O problema é o ciclo de 34 dias entre a quebra de 06/11 e a correção validada, não a falta de parada.
+- **F3 — robustez (0.5.0):** diagnóstico na parada e «Conferir» gravados e testados (DEC-010). Falta o roteiro no site: «Conferir» na conta Free e uma recusa no layout com «Selecionar» baixando o diagnóstico.
 
 ## ❌ Quebrado / Com Problema
 
 ## 📋 Backlog (curto prazo — itens acionáveis)
-- [ ] Dono decide o ponto da análise da F3: A (diagnóstico na parada) + B («Conferir») numa 0.5.0, com a forma D adiada?
+- [ ] Dono roda o roteiro da 0.5.0 no site (fecho do turno de 12/12).
 
 ## 💬 Última conversa
+**2026-12-12** — O dono aprovou a análise da F3 (A + B numa 0.5.0; forma D adiada) → DEC-010. 0.5.0 gravada: diagnóstico na parada, «Conferir», 55 OK, 6 mutações. Vai por bloco de git (método C).
+
 **2026-12-11 (5ª)** — Decisões do dono: `Terra.pdf` sai de `extension/` (movido para a pasta-pai, fora do repo); a pausa fica como está (IDEAS → Descartadas); a próxima frente é a F3; a F4 fica para depois. Aberta a análise da F3.
 
 **2026-12-11 (4ª)** — 0.4.0 empurrada (`9348072`) e o ícone conferido na barra pelo print de 11/12: a gota coral aparece entre as outras extensões, sem «C» genérico. **F2.2 concluída.** O handoff de 24/11 foi arquivado.

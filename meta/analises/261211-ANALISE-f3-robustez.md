@@ -1,6 +1,6 @@
 # ANALISE — F3: robustez diante da próxima mudança do site
 
-> **Status:** Em discussao
+> **Status:** Decidida em 2026-12-12 (A + B na 0.5.0; forma D adiada) → DEC-010
 > **Data:** 2026-12-11
 
 > Análise é para quando a pergunta ainda é do dono. Se ele já decidiu o QUÊ, isto não é análise:
