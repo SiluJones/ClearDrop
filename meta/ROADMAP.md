@@ -38,12 +38,12 @@
 - [x] Ícone: PNG 16/32/48/128 em `extension/icons/` + `icons` e `action.default_icon` no manifest (0.4.0, 11/12: gota com «×»); conferido na barra pelo print de 11/12.
 - [x] Roteiro na conta Free (10/12, conta «Catha»): «asehub» 7/7 com a confirmação do site, até «Pronto».
 
-## 🟡 F3 — Robustez *(em curso — DEC-010, análise `meta/analises/261211-ANALISE-f3-robustez.md`)*
+## 🟢 F3 — Robustez *(concluída 2026-12-12, 0.5.0 — DEC-010)*
 **Objetivo:** sobreviver à próxima mudança de layout ou falhar alto.
 **Critério de conclusão:** a 0.5.0 conferida no site — «Conferir» passa num Projeto descartável da conta Free, e uma parada (a recusa no layout com «Selecionar») baixa um diagnóstico com o modal.
 - [x] Diagnóstico na parada: foto do nó sem class/style, «Baixar diagnóstico» na janela, `ClearDrop.diagnostic()` (0.5.0, 12/12).
 - [x] «Conferir»: lista, layout, rodapé e menu ⋮ do 1º arquivo, sem remover (0.5.0, 12/12).
-- [ ] Roteiro no site.
+- [x] Roteiro no site (12/12): «Conferir» 4/4 no «asehub»; a recusa no «Aevum» baixou o diagnóstico (`../referencia/cleardrop-diagnostico-20261212-0915.md`).
 - Forma D: fica adiada (IDEAS, gatilho novo).
 
 ## 🔵 F4 — Publicação *(sem data — o dono adiou em 11/12: «não faremos agora»)*

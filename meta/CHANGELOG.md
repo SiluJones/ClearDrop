@@ -3,7 +3,7 @@
 > Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/) + [SemVer](https://semver.org/lang/pt-BR/). Entradas novas no topo.
 
 ## [0.5.0] — 2026-12-12
-> A validar no site (roteiro no fecho do turno de 12/12).
+> Validada no site em 12/12. O «Conferir» passou no «asehub» (conta Free «Catha», 4/4). A recusa no layout com «Selecionar» (conta Pro «João», Projeto «Aevum») baixou um diagnóstico de 25 KB com o modal, sem `class` nem `style`.
 
 ### Adicionado
 - Diagnóstico na parada (F3, DEC-010): cada parada guarda uma foto do nó que a explica (menu, diálogo, modal ou linha), sem `class`, `style` nem o desenho dos SVG, tirada na hora. A janela oferece **Baixar diagnóstico** (`.md`), e o Console tem `ClearDrop.diagnostic()`. Parada a pedido não gera diagnóstico.

@@ -5,7 +5,7 @@
 ---
 
 ## Versão Atual
-**0.5.0** — 2026-12-12 — diagnóstico na parada e «Conferir» (F3, DEC-010). **Falta o roteiro no site.** A 0.4.0 (`9348072`, ícone) e a 0.3.0 (confirmação do site, DEC-007) estão validadas.
+**0.5.0** — 2026-12-12 (`0d21a1e`) — diagnóstico na parada e «Conferir» (DEC-010), **validada no site em 12/12**. **F3 concluída.** Nenhuma frente aberta: a F4 (publicação) foi adiada pelo dono; o resto são ideias no IDEAS.
 
 **Método C (DEC-008) — alarme:** erros que chegaram a commit: 0 · WOs seguidas paradas por conteúdo: 0.
 
@@ -17,14 +17,14 @@
 - `npm test`: 55 OK na 0.5.0, com 6 mutações derrubadas (medido pelo chat numa cópia em 12/12).
 
 ## 🔧 Em Progresso
-- **F3 — robustez (0.5.0):** diagnóstico na parada e «Conferir» gravados e testados (DEC-010). Falta o roteiro no site: «Conferir» na conta Free e uma recusa no layout com «Selecionar» baixando o diagnóstico.
 
 ## ❌ Quebrado / Com Problema
 
 ## 📋 Backlog (curto prazo — itens acionáveis)
-- [ ] Dono roda o roteiro da 0.5.0 no site (fecho do turno de 12/12).
 
 ## 💬 Última conversa
+**2026-12-12 (2ª)** — 0.5.0 empurrada (`0d21a1e`) e validada: o «Conferir» passou com 4/4 no «asehub» (Free), e a recusa no «Aevum» (Pro) baixou o diagnóstico (25 KB, sem `class`/`style`). O diagnóstico mostrou que o layout novo virou tabela, e isso foi registrado no CONTEXT. **F3 concluída.** O print da conferência foi para o README.
+
 **2026-12-12** — O dono aprovou a análise da F3 (A + B numa 0.5.0; forma D adiada) → DEC-010. 0.5.0 gravada: diagnóstico na parada, «Conferir», 55 OK, 6 mutações. Vai por bloco de git (método C).
 
 **2026-12-11 (5ª)** — Decisões do dono: `Terra.pdf` sai de `extension/` (movido para a pasta-pai, fora do repo); a pausa fica como está (IDEAS → Descartadas); a próxima frente é a F3; a F4 fica para depois. Aberta a análise da F3.
